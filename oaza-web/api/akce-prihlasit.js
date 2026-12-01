@@ -256,6 +256,7 @@ function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInf
               ${akce.misto ? `📍 ${esc(akce.misto)}<br>` : ''}
               👤 Počet osob: <b>${prihlaska.pocet_osob}</b>
               ${prihlaska.prespani ? `<br>🌙 Přespání po akci v meditační místnosti s krystaly` : ''}
+              ${String(prihlaska.poznamka || '').trim() ? `<br>💬 Poznámka: <b>${esc(String(prihlaska.poznamka).trim()).replace(/\r?\n/g, '<br>')}</b>` : ''}
             </td></tr>
             ${sPokyny ? `<tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Pokyny před akcí</td></tr>
             <tr><td>${pokynyText2Html(akce.pokyny)}</td></tr>` : ''}

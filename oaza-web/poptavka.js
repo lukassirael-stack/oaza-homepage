@@ -8,7 +8,7 @@ const CENIK = {
   minOsob: 7,      // minimum účastníků pro retreat
   snidane: 160, obed: 220, vecere: 220,
   pokoj: 300,      // soukromý pokoj / os. / noc
-  pokojeMax: 9,
+  pokojeMax: 14,
   chatka: 1700,    // Pobyt ve světle / noc
 };
 

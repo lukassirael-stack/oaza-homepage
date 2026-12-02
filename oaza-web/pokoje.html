@@ -589,8 +589,8 @@ var Admin = (() => {
     document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
     tab === 'akce' ? akce() : cenik();
   }
+  const proAkci = a => D.pokoje.filter(p => !p.dostupny_od || p.dostupny_od <= a.datum_od);
   function akce(){
-    const luzek = D.pokoje.reduce((s,p) => s + p.kapacita, 0);
     const P = pristup ? D.akce.find(a => a.kod === pristup.kod) : null;
     $('#body').innerHTML = `<div class="stack">
       ${P ? `<div class="box stack"><b>Přístup pro organizátora – ${esc(P.nazev)}</b>
@@ -599,11 +599,12 @@ var Admin = (() => {
         <div class="row"><button class="btn sm" id="cpz">Kopírovat zprávu pro organizátora</button><button class="btn ghost sm" id="cpx">Hotovo</button></div></div>` : ''}
       <button class="btn gold" id="nova" style="width:100%;justify-content:center">+ Nová akce</button>
       ${D.akce.length ? D.akce.map(a => {
-        const obs = D.pokoje.reduce((s,p) => { const o = a.obsazenost[p.kod]; return s + (o ? (o.sam ? p.kapacita : o.osob) : 0); }, 0);
+        const PK = proAkci(a), luzek = PK.reduce((s,p) => s + p.kapacita, 0);
+        const obs = PK.reduce((s,p) => { const o = a.obsazenost[p.kod]; return s + (o ? (o.sam ? p.kapacita : o.osob) : 0); }, 0);
         return `<div class="card stack">
           <div class="row"><div><h3>${esc(a.nazev)}</h3><div class="muted small">${dt(a.datum_od)} ${PRV[a.prvni_jidlo]} – ${dt(a.datum_do)} ${POS[a.posledni_jidlo]} · ${nociTxt(a.noci)}${a.organizator ? ' · ' + esc(a.organizator) : ''}${a.kontakt ? ' · ' + esc(a.kontakt) : ''}</div></div>
             <div class="spacer"></div><span class="chip plum">${obs} / ${luzek} míst</span></div>
-          <div class="occ">${D.pokoje.map(p => { const o = a.obsazenost[p.kod] || { osob:0, sam:false }; const f = o.sam ? p.kapacita : o.osob;
+          <div class="occ">${PK.map(p => { const o = a.obsazenost[p.kod] || { osob:0, sam:false }; const f = o.sam ? p.kapacita : o.osob;
             return `<div>${esc(p.nazev)}<div class="bar"><i class="${o.sam ? 's' : ''}" style="width:${100 * f / p.kapacita}%"></i></div></div>
               <div class="small">${o.osob}/${p.kapacita}${o.sam ? ' · sám' : ''}</div>`; }).join('')}</div>
           <div class="row" style="gap:6px"><span class="chip">${a.osob} osob</span>${a.dojizdi ? `<span class="chip">${a.dojizdi} bez noclehu</span>` : ''}
@@ -664,7 +665,7 @@ var Admin = (() => {
   function cenik(){
     $('#body').innerHTML = `<div class="card stack"><p class="muted small">Ubytování za osobu a noc, dojíždějící bez noclehu denní pronájem za den, strava za jednotlivé jídlo. Organizátoři je vidí u pokojů a počítají se z nich ceny účastníků.</p>
       <table class="cen"><tr><th>Pokoj</th><th>Sám v pokoji</th><th>Sdílený / os.</th></tr>
-      ${D.pokoje.map(p => `<tr><td><b>${esc(p.nazev)}</b><div class="small muted">${p.kapacita} ${p.kapacita === 1 ? 'místo' : p.kapacita < 5 ? 'místa' : 'míst'}</div></td>
+      ${D.pokoje.map(p => `<tr><td><b>${esc(p.nazev)}</b><div class="small muted">${p.kapacita} ${p.kapacita === 1 ? 'místo' : p.kapacita < 5 ? 'místa' : 'míst'}${p.popis ? ' · ' + esc(p.popis) : ''}</div>${p.dostupny_od ? `<span class="chip">od ${dt(p.dostupny_od)}</span>` : ''}</td>
         ${p.v_cene ? `<td colspan="2"><span class="chip ok">v ceně pronájmu</span></td>` :
           `<td><input type="number" min="0" data-k="${p.kod}" data-f="cena_sam" value="${p.cena_sam ?? ''}" placeholder="Kč"></td>
            <td>${p.kapacita === 1 ? '<span class="small muted">jen pro jednoho</span>' : `<input type="number" min="0" data-k="${p.kod}" data-f="cena_sdileny" value="${p.cena_sdileny ?? ''}" placeholder="Kč">`}</td>`}</tr>`).join('')}

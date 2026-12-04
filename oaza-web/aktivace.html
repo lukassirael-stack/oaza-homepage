@@ -305,6 +305,14 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
 .vanoce-pas{position:relative;overflow:hidden;margin:0 auto 38px;max-width:860px;text-align:center;padding:38px 28px 34px;border-radius:22px;color:#4a3624;scroll-margin-top:90px;
   background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),linear-gradient(160deg,#f3e2c0 0%,#e6cc9c 55%,#efdcb6 100%);
   border:1px solid #c9a157;box-shadow:0 26px 50px -30px rgba(122,90,43,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
+.vanoce-obal .vanoce-pas{margin:34px auto 6px}
+.vanoce-stuzka{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:10px 18px;border-radius:999px;text-decoration:none;font:500 18px/1.2 var(--serif);color:#5a4020;
+  background:linear-gradient(160deg,#f6e7c6,#e6cc9c);border:1px solid #c9a157;box-shadow:0 8px 20px -12px rgba(122,90,43,.7)}
+.vanoce-stuzka[hidden]{display:none}
+.vanoce-stuzka span{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7a5520;white-space:nowrap}
+.vanoce-stuzka svg{width:18px;height:18px;flex:none}
+.vanoce-pripominka{text-align:center;font:500 19px/1.35 var(--serif);color:var(--zlata-tm);margin:-10px auto 28px;max-width:34ch}
+@media (max-width:860px){.vanoce-stuzka{justify-self:center;margin:14px auto 0;flex-wrap:wrap;justify-content:center;text-align:center;max-width:100%;font-size:17px}}
 .vanoce-pas::before{content:"";position:absolute;inset:10px;border:1px solid rgba(201,161,87,.6);border-radius:16px;pointer-events:none}
 .vanoce-pas>*{position:relative}
 .vanoce-pas .stitek{font:600 12px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#7a5520}
@@ -389,6 +397,7 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
         <a class="tl tl-plne" href="#meditace">Vybrat audio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
         <button class="tl tl-linka" type="button" id="uvod-tl" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Poslechnout ukázku</span></button>
       </div>
+      <a class="vanoce-stuzka" id="vanoce-stuzka" href="#vanoce" hidden><span>✦ Vánoční 1+1</span> jedna pro tebe, druhá jako dárek <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
       <ul class="vyhody">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 9-11h-6z"/></svg>Okamžitý přístup</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 12c-2-3-3.5-4.5-6-4.5a4.5 4.5 0 000 9c2.500 0 4-1.500 6-4.500zm0 0c2 3 3.500 4.500 6 4.500a4.500 4.500 0 000-9c-2.500 0-4 1.500-6 4.500z"/></svg>Poslouchej kdykoli</li>
@@ -407,6 +416,19 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
   </div>
 </section>
 
+<div class="obal vanoce-obal">
+  <div class="vanoce-pas" id="vanoce" hidden>
+    <div class="stitek">✦ Vánoční 1+1 ✦</div>
+    <h3>Jedna pro tebe, druhá jako dárek</h3>
+    <div class="velke">1 + 1</div>
+    <p>Vyber si <strong>dvě audio aktivace</strong> a&nbsp;zaplať tu dražší. Druhou máš v&nbsp;ceně: nech si ji pro sebe, nebo ji pošli jako dárek.</p>
+    <p>Poslech běží <strong>30 dní od prvního spuštění</strong>, takže dárek krásně počká pod stromečkem.</p>
+    <div class="odpocet" aria-label="Do konce nabídky zbývá"><div><b id="od-d">–</b><span>dní</span></div><div><b id="od-h">–</b><span>hodin</span></div><div><b id="od-m">–</b><span>minut</span></div><div><b id="od-s">–</b><span>sekund</span></div></div>
+    <p class="do">Nabídka platí do 26.&nbsp;12.&nbsp;2026</p>
+    <a class="tl tl-plne" href="#mrizka" id="dvojice-start">Vybrat dvě aktivace <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+  </div>
+</div>
+
 <section class="prinosy" aria-label="Co meditace přinášejí">
   <div class="obal">
     <ul>
@@ -423,16 +445,7 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
     <h2>Vyber si podle toho, co právě potřebuješ</h2>
     <div class="ozdoba" aria-hidden="true"><i></i></div>
     <div class="dekujeme" id="dekujeme" hidden></div>
-    <div class="vanoce-pas" id="vanoce" hidden>
-      <div class="stitek">✦ Vánoční 1+1 ✦</div>
-      <h3>Jedna pro tebe, druhá jako dárek</h3>
-      <div class="velke">1 + 1</div>
-      <p>Vyber si <strong>dvě audio aktivace</strong> a&nbsp;zaplať tu dražší. Druhou máš v&nbsp;ceně: nech si ji pro sebe, nebo ji pošli jako dárek.</p>
-      <p>Poslech běží <strong>30 dní od prvního spuštění</strong>, takže dárek krásně počká pod stromečkem.</p>
-      <div class="odpocet" aria-label="Do konce nabídky zbývá"><div><b id="od-d">–</b><span>dní</span></div><div><b id="od-h">–</b><span>hodin</span></div><div><b id="od-m">–</b><span>minut</span></div><div><b id="od-s">–</b><span>sekund</span></div></div>
-      <p class="do">Nabídka platí do 26.&nbsp;12.&nbsp;2026</p>
-      <a class="tl tl-plne" href="#mrizka" id="dvojice-start">Vybrat dvě aktivace <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
-    </div>
+    <p class="vanoce-pripominka" id="vanoce-pripominka" hidden>✦ Vánoční 1+1: přidej si dvě aktivace a&nbsp;zaplať tu dražší ✦</p>
     <div class="mrizka" id="mrizka"></div>
     <noscript><ul><li><a href="/aktivace/odpusteni">Odpuštění</a> — Uvolnění zranění spojených s druhými a návrat lehkosti do srdce.</li><li><a href="/aktivace/koreny-a-muzska-sila">Kořeny a mužská síla</a> — Uzdravení vztahu s otcem, stabilita a pevnost.</li><li><a href="/aktivace/harmonizace-energetickych-center">Harmonizace energetických center</a> — Vyladění všech sedmi čaker do harmonie a otevření jejich proudu.</li><li><a href="/aktivace/splynuti">Splynutí</a> — Spojení mužské a ženské energie, harmonie a uzdravení ve vztazích.</li><li><a href="/aktivace/rovnovaha-jin-a-jang">Rovnováha jin a jang</a> — Sladění ženské a mužské energie, klidu a síly.</li><li><a href="/aktivace/lvi-brana">Lví brána</a> — Vnitřní oheň, síla a probuzení do vlastní velikosti.</li><li><a href="/aktivace/pyramida-slunce">Aktivace na pyramidě Slunce</a> — Autentická nahrávka z pyramidy Slunce v Bosně.</li><li><a href="/aktivace/pyramida-mesice">Meditace na úpatí pyramidy Měsíce</a> — Léčení ženské energie a vztahu s matkou, autentická nahrávka z Bosny.</li><li><a href="/aktivace/zdrojovy-kod">Zdrojový kód</a> — Aktivace a napojení na vnitřní Zdroj.</li><li><a href="/aktivace/osvobozeni-predku">Osvobození předků</a> — Vědomé setkání s rodovou linií, uctění předků a propuštění toho, co už neseme zbytečně.</li></ul></noscript>
   </div>
@@ -606,9 +619,9 @@ MEDITACE.forEach(m => {
   $('#mrizka').append(k);
 });
 
-// ───────── Vánoční 1+1: dvě aktivace za cenu té dražší, 5.–26. 12. 2026 ─────────
+// ───────── Vánoční 1+1: dvě aktivace za cenu té dražší, 4.–26. 12. 2026 ─────────
 (function vanoce(){
-  const START = Date.parse('2026-12-04T23:00:00Z'), KONEC = Date.parse('2026-12-26T22:59:59Z');
+  const START = Date.parse('2026-12-03T23:00:00Z'), KONEC = Date.parse('2026-12-26T22:59:59Z');
   const FUNKCE = 'https://myybuesoourgpbouwwst.supabase.co/functions/v1/meditace-objednavka';
   const q = new URLSearchParams(location.search);
   try { if (q.get('nahled') === '1') sessionStorage.setItem('vanoce-nahled', '1'); } catch {}
@@ -654,12 +667,12 @@ MEDITACE.forEach(m => {
 
   const ted = Date.now();
   if (ted > KONEC || (ted < START && !nahled)) return;
-  const pas = $('#vanoce'), lista = $('#vanoce-lista');
-  pas.hidden = false;
+  const pas = $('#vanoce'), lista = $('#vanoce-lista'), dalsi = [$('#vanoce-stuzka'), $('#vanoce-pripominka')];
+  pas.hidden = false; dalsi.forEach(e => { e.hidden = false; });
   if (location.hash === '#vanoce') setTimeout(() => pas.scrollIntoView({ block:'start' }), 60);
   (function odpocet(){
     const z = Math.max(0, KONEC - Date.now());
-    if (!z) { pas.hidden = true; lista.classList.remove('vidi'); return; }
+    if (!z) { pas.hidden = true; dalsi.forEach(e => { e.hidden = true; }); lista.classList.remove('vidi'); return; }
     const d = Math.floor(z/864e5), h = Math.floor(z/36e5)%24, m = Math.floor(z/6e4)%60, s = Math.floor(z/1e3)%60;
     $('#od-d').textContent = d; $('#od-h').textContent = String(h).padStart(2,'0'); $('#od-m').textContent = String(m).padStart(2,'0'); $('#od-s').textContent = String(s).padStart(2,'0');
     setTimeout(odpocet, 1000);

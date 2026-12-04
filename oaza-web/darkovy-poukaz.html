@@ -475,6 +475,12 @@ function lupaZavri(){ $('#lupa').classList.remove('otevreno'); $('#lupa-obsah').
 
 (function start(){
   nacti();
+  // odkaz ze stránky služby: /darkovy-poukaz?sluzba=aura otevře Poukaz na službu s předvybranou položkou (výběr jde dál měnit)
+  const zUrl=new URLSearchParams(location.search), predSluzba=zUrl.get('sluzba');
+  if(predSluzba && SLUZBY.some(x=>x[0]===predSluzba)){
+    STAV.typ='sluzba'; STAV.sluzba=predSluzba; uloz();
+    zUrl.delete('sluzba'); const zb=zUrl.toString(); history.replaceState(null,'',location.pathname+(zb?'?'+zb:'')+location.hash);
+  }
   const d=dnes(), max=ymd(new Date(Date.now()+ODESLAT_DNU*86400000));
   const den=$('#obd_den'); den.min=d; den.max=max; if(!den.value || den.value<d || den.value>max) den.value=d;
   volby(); nahled();

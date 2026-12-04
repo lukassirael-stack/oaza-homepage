@@ -103,7 +103,7 @@ nav .btn:hover{background:#9c585a;color:#fdfaf5}
 
 
 /* FORMULÁŘ */
-.prihlaseni{max-width:640px;margin:52px 0 0;padding:34px 36px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.prihlaseni{scroll-margin-top:100px;max-width:640px;margin:52px 0 0;padding:34px 36px;background:#fff;border:1px solid var(--line);border-radius:18px}
 .prihlaseni h2{font-size:21px;margin-bottom:6px}
 .prihlaseni .sub{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--muted);margin:0 0 22px}
 .field{margin-bottom:16px}
@@ -414,6 +414,13 @@ function vykresli(a){
   document.getElementById('obsah').innerHTML=html;
   prepocitej();
   vlozJsonLd(a);
+  /* odkaz s kotvou (např. /akce/slug#prihlaseni): obsah vzniká až po načtení, proto na kotvu doskočíme sami */
+  if(location.hash.length>1){
+    const skok=()=>{ const c=document.getElementById(location.hash.slice(1)); if(c) c.scrollIntoView(); };
+    skok();
+    const pf=document.querySelector('#obsah .poster img');
+    if(pf && !pf.complete){ const od=Date.now(); pf.addEventListener('load',()=>{ if(Date.now()-od<4000) skok(); },{once:true}); }
+  }
 }
 
 

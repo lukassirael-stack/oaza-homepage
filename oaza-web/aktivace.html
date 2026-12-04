@@ -606,9 +606,9 @@ MEDITACE.forEach(m => {
   $('#mrizka').append(k);
 });
 
-// ───────── Vánoční 1+1: dvě aktivace za cenu té dražší, 6.–26. 12. 2026 ─────────
+// ───────── Vánoční 1+1: dvě aktivace za cenu té dražší, 5.–26. 12. 2026 ─────────
 (function vanoce(){
-  const START = Date.parse('2026-12-05T23:00:00Z'), KONEC = Date.parse('2026-12-26T22:59:59Z');
+  const START = Date.parse('2026-12-04T23:00:00Z'), KONEC = Date.parse('2026-12-26T22:59:59Z');
   const FUNKCE = 'https://myybuesoourgpbouwwst.supabase.co/functions/v1/meditace-objednavka';
   const q = new URLSearchParams(location.search);
   try { if (q.get('nahled') === '1') sessionStorage.setItem('vanoce-nahled', '1'); } catch {}

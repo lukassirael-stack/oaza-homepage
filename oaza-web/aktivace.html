@@ -622,7 +622,12 @@ MEDITACE.forEach(m => {
   if (q.get('platba') === 'hotovo') {
     const d = $('#dekujeme'); d.hidden = false;
     d.textContent = 'Děkujeme ✦ Platba proběhla a odkazy k poslechu ti právě odcházejí e-mailem.';
-    d.scrollIntoView({ block:'center' });
+    // poděkování má přednost před návratem na uloženou pozici v seznamu
+    try { sessionStorage.removeItem('meditace-pozice'); } catch {}
+    let dotyk = false;
+    ['wheel','touchstart','keydown'].forEach(ev => window.addEventListener(ev, () => { dotyk = true; }, { once:true, passive:true }));
+    const ukaz = () => { if (!dotyk) d.scrollIntoView({ block:'center' }); };
+    ukaz(); window.addEventListener('load', ukaz, { once:true });
     if (sid) { let n = 0; (async function zkus(){
       try {
         const r = await fetch(FUNKCE, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=UTF-8' }, body:JSON.stringify({ overit:sid }) });
@@ -639,6 +644,7 @@ MEDITACE.forEach(m => {
             b.append(t); d.append(b);
           });
           d.append(el('small', { textContent:'Obě aktivace si nech pro sebe, nebo jednu daruj: pošli její dárkový odkaz zprávou či e-mailem ve chvíli, kterou si vybereš. Stejné odkazy máš i v e-mailu.' }));
+          ukaz();
           return;
         }
       } catch {}

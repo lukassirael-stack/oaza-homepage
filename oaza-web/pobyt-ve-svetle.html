@@ -38,7 +38,7 @@
 :root{
   --cream:#f5f1e9;
   --cream-dark:#ede7db;
-  --green:#2e4434;
+  --green:#26384c;
   --rose:#b06a6c;
   --rose-dark:#9c585a;
   --ink:#3a3f38;
@@ -72,7 +72,7 @@ nav{
   position:absolute;top:0;left:0;right:0;z-index:10;
   display:flex;align-items:center;justify-content:flex-end;gap:34px;
   padding:26px 48px 60px;
-  background:linear-gradient(180deg,rgba(12,18,10,.62) 0%,rgba(12,18,10,.30) 55%,rgba(12,18,10,0) 100%);
+  background:linear-gradient(180deg,rgba(8,14,20,.62) 0%,rgba(8,14,20,.30) 55%,rgba(8,14,20,0) 100%);
 }
 nav .menu{display:flex;gap:26px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.55);font-family:'Jost',sans-serif;color:#fdfaf5}
 .jen-mobil{display:none}
@@ -128,18 +128,18 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
    ==================================================================== */
 .pvs2{max-width:760px;margin:0 auto;padding:72px 28px 30px;font-size:17px}
 .pvs2-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:46px;max-width:620px;margin-left:auto;margin-right:auto}
-.pvs2-gallery figure{margin:0;border-radius:9px;overflow:hidden;box-shadow:0 5px 20px rgba(46,68,52,.10)}
+.pvs2-gallery figure{margin:0;border-radius:9px;overflow:hidden;box-shadow:0 5px 20px rgba(38,56,76,.10)}
 .pvs2-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .6s ease}
 .pvs2-gallery figure:hover img{transform:scale(1.04)}
 .pvs2-text{max-width:680px;margin:0 auto}
 .pvs2-lead{font-size:21px;font-style:italic;color:var(--green);text-align:center;line-height:1.5;margin-bottom:30px}
-.pvs2-text p{margin-bottom:16px;color:#4c5247;font-size:17px;line-height:1.7}
+.pvs2-text p{margin-bottom:16px;color:#474c52;font-size:17px;line-height:1.7}
 .pvs2-sub{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--green);margin:30px 0 10px;font-weight:500}
 .pvs2-info{list-style:none;padding:0;margin:8px 0 18px}
-.pvs2-info li{position:relative;padding:6px 0 6px 24px;color:#4c5247;border-bottom:1px solid var(--line);font-size:16px}
+.pvs2-info li{position:relative;padding:6px 0 6px 24px;color:#474c52;border-bottom:1px solid var(--line);font-size:16px}
 .pvs2-info li:last-child{border-bottom:none}
 .pvs2-info li::before{content:'🌿';position:absolute;left:0;top:7px;font-size:13px}
-.pvs2-services{background:var(--cream-dark);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:24px 0;text-align:center;font-style:italic;color:#4c5247;font-size:16px}
+.pvs2-services{background:var(--cream-dark);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:24px 0;text-align:center;font-style:italic;color:#474c52;font-size:16px}
 .pvs2-closing{text-align:center;font-style:italic;font-size:19px;color:var(--green);margin:30px 0 8px}
 
 
@@ -334,14 +334,14 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
    ==================================================================== */
 footer{background:var(--cream-dark);text-align:center;padding:64px 32px 40px;border-top:1px solid var(--line)}
 footer .f-logo{font-size:26px;color:var(--green);margin-bottom:6px}
-footer .f-tag{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#6f7468;margin-bottom:26px}
-footer .kontakt{font-size:19px;line-height:2;color:#4c5247}
+footer .f-tag{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#686e74;margin-bottom:26px}
+footer .kontakt{font-size:19px;line-height:2;color:#474c52}
 footer .kontakt a{color:var(--rose)}
 .soc{display:flex;justify-content:center;gap:16px;margin-top:28px}
 .soc a{width:44px;height:44px;border:1px solid var(--rose);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .25s,transform .25s}
 .soc a:hover{background:var(--rose);transform:translateY(-2px)}
 .soc a:hover svg path,.soc a:hover svg rect,.soc a:hover svg circle{stroke:#fdfaf5}
-footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#8a8e80}
+footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
 
 
 /* ====================================================================
@@ -349,7 +349,7 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#8a8e80}
    ==================================================================== */
 @media (max-width:900px){
   nav{padding:20px 22px;gap:20px}
-  nav .menu{display:none;position:fixed;inset:0;background:#15221a;flex-direction:column;padding:96px 28px 40px;gap:0;text-align:left;z-index:50;overflow-y:auto}
+  nav .menu{display:none;position:fixed;inset:0;background:#101b27;flex-direction:column;padding:96px 28px 40px;gap:0;text-align:left;z-index:50;overflow-y:auto}
   nav .menu.open{display:flex}
   nav .menu a{font-size:25px;color:#f3efe5;padding:21px 4px;border-bottom:1px solid rgba(243,239,229,.14)}
   nav .menu a::after{display:none}
@@ -370,12 +370,12 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#8a8e80}
 }
 .to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s;z-index:80;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
-.to-top:hover{background:#1f3024}
+.to-top:hover{background:#192736}
 /* Plovoucí tlačítko „Volné termíny" — zobrazí se po opuštění hero, schová se, když je kalendář vidět */
 .cal-jump{position:fixed;left:22px;bottom:22px;z-index:80;display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#fdfaf5;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:12px 22px 12px 18px;border-radius:50px;box-shadow:0 4px 16px rgba(0,0,0,.2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s,background .25s}
 .cal-jump svg{width:17px;height:17px;flex:none;opacity:.9}
 .cal-jump.show{opacity:1;visibility:visible;transform:translateY(0)}
-.cal-jump:hover{background:#1f3024}
+.cal-jump:hover{background:#192736}
 
 /* menu s položkou Meditace */
 @media(min-width:901px) and (max-width:1240px){nav{gap:20px;padding-left:28px;padding-right:28px}nav .menu{gap:16px;font-size:.76rem}nav .menu a{white-space:nowrap}}
@@ -1485,14 +1485,14 @@ window.addEventListener('scroll',function(){var b=document.getElementById('toTop
 <style>
   #oaza-cookie{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
     z-index:9999;max-width:430px;width:calc(100% - 28px);
-    background:rgba(245,241,233,.97);color:#4c5247;
-    border:1px solid rgba(46,68,52,.18);
-    border-radius:12px;box-shadow:0 6px 22px rgba(46,68,52,.12);
+    background:rgba(245,241,233,.97);color:#474c52;
+    border:1px solid rgba(38,56,76,.18);
+    border-radius:12px;box-shadow:0 6px 22px rgba(38,56,76,.12);
     padding:13px 16px;font-family:'Cormorant Garamond',serif;
     font-size:15px;line-height:1.45;display:none;
     backdrop-filter:blur(2px)}
   #oaza-cookie.show{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  #oaza-cookie p{margin:0;flex:1 1 200px;color:#5a6052}
+  #oaza-cookie p{margin:0;flex:1 1 200px;color:#525960}
   #oaza-cookie .row{display:flex;gap:8px;margin-left:auto}
   #oaza-cookie button{font-family:inherit;font-size:14px;cursor:pointer;
     border-radius:8px;padding:6px 14px;border:1px solid transparent;
@@ -1500,7 +1500,7 @@ window.addEventListener('scroll',function(){var b=document.getElementById('toTop
   #oaza-cookie .ok{background:#b06a6c;color:#fdfaf5}
   #oaza-cookie .ok:hover{background:#9c585a}
   #oaza-cookie .no{background:transparent;color:#8a8478;
-    border-color:rgba(46,68,52,.2)}
+    border-color:rgba(38,56,76,.2)}
   #oaza-cookie .no:hover{opacity:.7}
 </style>
 

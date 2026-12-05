@@ -54,10 +54,10 @@ const kc = (n) => Number(n || 0).toLocaleString('cs-CZ') + ' Kč';
 async function posliPotvrzeni(f) {
   const spayd = `SPD*1.0*ACC:${POBYT_IBAN}*AM:${Number(f.cena_celkem).toFixed(2)}*CC:CZK*X-VS:${f.variabilni_symbol}*MSG:Pobyt ve svetle Oaza Adamanthea`;
   const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=0&data=' + encodeURIComponent(spayd);
-  const radek = (k, v) => `<tr><td style="padding:5px 14px 5px 0;color:#6b7370">${k}</td><td style="padding:5px 0"><strong>${v}</strong></td></tr>`;
-  const html = `<div style="background:#fbf7ef;padding:28px 16px;font-family:Georgia,serif;color:#2c342f">
+  const radek = (k, v) => `<tr><td style="padding:5px 14px 5px 0;color:#6b6f73">${k}</td><td style="padding:5px 0"><strong>${v}</strong></td></tr>`;
+  const html = `<div style="background:#fbf7ef;padding:28px 16px;font-family:Georgia,serif;color:#2c3034">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e2d4">
-<div style="background:#1f3129;padding:22px 28px"><div style="color:#c9a14a;letter-spacing:3px;font-size:13px">OÁZA ADAMANTHEA</div><div style="color:#fbf7ef;font-size:12px;margin-top:4px">Pobyt ve světle</div></div>
+<div style="background:#192737;padding:22px 28px"><div style="color:#c9a14a;letter-spacing:3px;font-size:13px">OÁZA ADAMANTHEA</div><div style="color:#fbf7ef;font-size:12px;margin-top:4px">Pobyt ve světle</div></div>
 <div style="padding:26px 28px">
 <p style="margin:0 0 14px">Dobrý den, ${escH(f.jmeno)},</p>
 <p style="margin:0 0 16px">děkujeme za rezervaci Pobytu ve světle. Tady je její souhrn a údaje k platbě.</p>
@@ -75,10 +75,10 @@ ${radek('Cena celkem', kc(f.cena_celkem))}
 <div style="font-size:15px;margin-bottom:4px">Variabilní symbol: <strong>${escH(f.variabilni_symbol)}</strong></div>
 <div style="font-size:15px;margin-bottom:14px">Částka: <strong>${kc(f.cena_celkem)}</strong></div>
 <img src="${qr}" width="200" height="200" alt="QR platba" style="display:block;margin:0 auto;border:6px solid #fff;border-radius:8px">
-<div style="font-size:12px;color:#6b7370;margin-top:10px">Naskenujte QR kód v bankovní aplikaci — údaje se vyplní samy.</div>
+<div style="font-size:12px;color:#6b6f73;margin-top:10px">Naskenujte QR kód v bankovní aplikaci — údaje se vyplní samy.</div>
 </div>
 <p style="margin:0 0 6px">Rezervaci potvrdíme po přijetí platby na náš účet. S čímkoli stačí odpovědět na tento e-mail.</p>
-<p style="margin:0;color:#6b7370">Lukáš &amp; Martina<br>Oáza Adamanthea, Halenkovice</p>
+<p style="margin:0;color:#6b6f73">Lukáš &amp; Martina<br>Oáza Adamanthea, Halenkovice</p>
 </div></div></div>`;
   await brevoSend({
     to: f.email, toName: f.jmeno, bcc: ADMIN_EMAIL,

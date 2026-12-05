@@ -33,9 +33,9 @@
 :root{--oi1:url("/_vercel/image?url=%2Fimg%2Fpz-hero.jpg&w=1200&q=75")}@media (max-width:640px){:root{--oi1:url("/_vercel/image?url=%2Fimg%2Fpz-hero.jpg&w=800&q=75")}}@media (min-width:1367px){:root{--oi1:url("/_vercel/image?url=%2Fimg%2Fpz-hero.jpg&w=1920&q=75")}}
 
 /* ===== GLOBÁL (sjednoceno s homepage) ===== */
-:root{--cream:#f5f1e9;--cream-dark:#ede7db;--green:#2e4434;--rose:#b06a6c;--rose-dark:#9c585a;--ink:#3a3f38;--line:#d8d0c2;
+:root{--cream:#f5f1e9;--cream-dark:#ede7db;--green:#26384c;--rose:#b06a6c;--rose-dark:#9c585a;--ink:#3a3f38;--line:#d8d0c2;
   /* barvy poptávkového formuláře (objednavka-sluzby.js) */
-  --gold:#557a5d;--gold-deep:#2e4434;--ink-soft:#5b6157}
+  --gold:#55667a;--gold-deep:#26384c;--ink-soft:#575c61}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:'Cormorant Garamond',serif;background:var(--cream);color:var(--ink);font-size:19px;line-height:1.6}
@@ -48,7 +48,7 @@ img{max-width:100%;display:block}
 
 
 /* ===== NAV (přes hero) ===== */
-nav{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:flex-end;gap:34px;padding:26px 48px 60px;background:linear-gradient(180deg,rgba(12,18,10,.62) 0%,rgba(12,18,10,.30) 55%,rgba(12,18,10,0) 100%)}
+nav{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:flex-end;gap:34px;padding:26px 48px 60px;background:linear-gradient(180deg,rgba(8,14,20,.62) 0%,rgba(8,14,20,.30) 55%,rgba(8,14,20,0) 100%)}
 nav .menu{display:flex;gap:26px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.55);font-family:'Jost',sans-serif;color:#fdfaf5}
 .jen-mobil{display:none}
 nav .menu a{position:relative;padding-bottom:3px}
@@ -66,7 +66,7 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
 .pz-hero{position:relative;width:100%;min-height:82vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pz-hero-bg{position:absolute;inset:0;background-image:var(--oi1);background-size:cover;background-position:50% 42%;filter:brightness(.98);transform:scale(1.02);transition:transform 8s ease}
 .pz-hero:hover .pz-hero-bg{transform:scale(1.05)}
-.pz-hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse 72% 40% at 50% 45%,rgba(6,16,8,.40) 0%,rgba(6,16,8,.12) 55%,transparent 76%),linear-gradient(to bottom,rgba(8,18,10,.18) 0%,transparent 24%,transparent 76%,rgba(8,18,10,.30) 100%)}
+.pz-hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse 72% 40% at 50% 45%,rgba(6,11,16,.40) 0%,rgba(6,11,16,.12) 55%,transparent 76%),linear-gradient(to bottom,rgba(7,13,19,.18) 0%,transparent 24%,transparent 76%,rgba(7,13,19,.30) 100%)}
 .pz-hero-content{position:relative;z-index:2;text-align:center;padding:40px 28px;max-width:760px}
 .pz-badge{display:inline-block;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-bottom:22px;cursor:default;user-select:none;text-shadow:0 1px 3px rgba(0,0,0,.6),0 1px 14px rgba(0,0,0,.5)}
 .pz-hero-content h1{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,7vw,68px);font-weight:300;letter-spacing:.12em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55),0 2px 22px rgba(0,0,0,.6);margin-bottom:16px}
@@ -77,21 +77,21 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
 /* ===== INTRO + ORIENTACE ===== */
 .pz-wrap{max-width:760px;margin:0 auto;padding:72px 28px 20px}
 .pz-lead{font-size:21px;font-style:italic;color:var(--green);text-align:center;line-height:1.55;margin-bottom:30px}
-.pz-wrap p{margin-bottom:16px;color:#4c5247;font-size:17px;line-height:1.75}
+.pz-wrap p{margin-bottom:16px;color:#474c52;font-size:17px;line-height:1.75}
 .pz-sub{font-family:'Cinzel',serif;font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:34px 0 14px;text-align:center;font-weight:500}
-.pz-orient{background:var(--cream-dark);border:1px solid var(--line);border-radius:14px;padding:24px 26px;font-size:16px;color:#4c5247;line-height:1.8}
+.pz-orient{background:var(--cream-dark);border:1px solid var(--line);border-radius:14px;padding:24px 26px;font-size:16px;color:#474c52;line-height:1.8}
 
 
 /* ===== 12 MÍST – KARTY ===== */
 .pz-places{max-width:1100px;margin:0 auto;padding:24px 24px 40px}
 .pz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.pz-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(46,68,52,.07);display:flex;flex-direction:column}
+.pz-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(38,56,76,.07);display:flex;flex-direction:column}
 .pz-card img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .6s ease}
 .pz-card:hover img{transform:scale(1.05)}
 .pz-card-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
 .pz-num{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.1em;color:var(--rose)}
 .pz-card h3{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:500}
-.pz-card p{font-size:15px;color:#5b6157;line-height:1.6;margin:0}
+.pz-card p{font-size:15px;color:#575c61;line-height:1.6;margin:0}
 @media(max-width:860px){.pz-grid{grid-template-columns:repeat(2,1fr);gap:16px}}
 @media(max-width:560px){.pz-grid{grid-template-columns:1fr}}
 
@@ -109,31 +109,31 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
 
 /* ===== NÁVŠTĚVA – POPTÁVKA ===== */
 .pz-res-bg{background:linear-gradient(160deg,#f8f4ee,#efe9db);padding:60px 0}
-.res{font-family:'Jost',sans-serif;color:#3a4036}
+.res{font-family:'Jost',sans-serif;color:#363b40}
 .res .main{max-width:640px;margin:0 auto;padding:0 20px}
 .res .sec-title{font-family:'Cinzel',serif;color:var(--green);font-size:22px;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin-bottom:8px;font-weight:500}
-.res .sec-sub{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#6f7568;margin-bottom:26px}
-.card{background:rgba(255,255,255,.78);border:1px solid rgba(46,68,52,.14);border-radius:18px;padding:28px;box-shadow:0 4px 26px rgba(46,68,52,.07)}
-.notes{margin-top:18px;padding:14px 16px;background:rgba(46,68,52,.05);border-radius:10px;font-size:12px;color:#6f7568;line-height:1.8}
-.pz-zaloha{font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.7;text-align:center;color:#4c5247;padding:10px 0}
+.res .sec-sub{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#686e75;margin-bottom:26px}
+.card{background:rgba(255,255,255,.78);border:1px solid rgba(38,56,76,.14);border-radius:18px;padding:28px;box-shadow:0 4px 26px rgba(38,56,76,.07)}
+.notes{margin-top:18px;padding:14px 16px;background:rgba(38,56,76,.05);border-radius:10px;font-size:12px;color:#686e75;line-height:1.8}
+.pz-zaloha{font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.7;text-align:center;color:#474c52;padding:10px 0}
 .pz-zaloha a{color:var(--rose-dark);text-decoration:underline}
 
 
 /* ===== PATIČKA ===== */
 footer{background:var(--cream-dark);text-align:center;padding:64px 32px 40px;border-top:1px solid var(--line)}
 footer .f-logo{font-size:26px;color:var(--green);margin-bottom:6px}
-footer .f-tag{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#6f7468;margin-bottom:26px}
-footer .kontakt{font-size:19px;line-height:2;color:#4c5247}
+footer .f-tag{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#686e74;margin-bottom:26px}
+footer .kontakt{font-size:19px;line-height:2;color:#474c52}
 footer .kontakt a{color:var(--rose)}
 .soc{display:flex;justify-content:center;gap:16px;margin-top:28px}
 .soc a{width:44px;height:44px;border:1px solid var(--rose);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .25s,transform .25s}
 .soc a:hover{background:var(--rose);transform:translateY(-2px)}
-footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#8a8e80}
+footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
 
 
 @media(max-width:900px){
   nav{padding:20px 22px;gap:20px}
-  nav .menu{display:none;position:fixed;inset:0;background:#15221a;flex-direction:column;padding:96px 28px 40px;gap:0;text-align:left;z-index:50;overflow-y:auto}
+  nav .menu{display:none;position:fixed;inset:0;background:#101b27;flex-direction:column;padding:96px 28px 40px;gap:0;text-align:left;z-index:50;overflow-y:auto}
   nav .menu.open{display:flex}
   nav .menu a{font-size:25px;color:#f3efe5;padding:21px 4px;border-bottom:1px solid rgba(243,239,229,.14)}
   nav .menu a::after{display:none}
@@ -144,7 +144,7 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#8a8e80}
 @media(max-width:480px){.card{padding:22px 16px}}
 .to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility .3s;z-index:80;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
-.to-top:hover{background:#1f3024}
+.to-top:hover{background:#192736}
 
 /* menu s položkou Meditace */
 @media(min-width:901px) and (max-width:1240px){nav{gap:20px;padding-left:28px;padding-right:28px}nav .menu{gap:16px;font-size:.76rem}nav .menu a{white-space:nowrap}}

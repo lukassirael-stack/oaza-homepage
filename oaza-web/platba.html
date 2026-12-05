@@ -22,8 +22,8 @@
 </style>
   <style>
     :root {
-      --zelena: #1f3129;
-      --zelena-svetla: #2b4437;
+      --zelena: #192737;
+      --zelena-svetla: #22364d;
       --zlata: #c9a14a;
       --zlata-svetla: #dcbf7e;
       --krem: #fbf7ef;
@@ -105,7 +105,7 @@
       border-radius: 14px;
       margin-bottom: 18px;
       overflow: hidden;
-      box-shadow: 0 2px 14px rgba(31, 49, 41, 0.05);
+      box-shadow: 0 2px 14px rgba(25, 39, 55, 0.05);
     }
 
 
@@ -419,14 +419,14 @@
 
     new QRCode(document.getElementById('qr-czk'), {
       text: spaydCZK, width: 190, height: 190,
-      colorDark: '#1f3129', colorLight: '#ffffff',
+      colorDark: '#192737', colorLight: '#ffffff',
       correctLevel: QRCode.CorrectLevel.M
     });
 
 
     new QRCode(document.getElementById('qr-eur'), {
       text: epcEUR, width: 190, height: 190,
-      colorDark: '#1f3129', colorLight: '#ffffff',
+      colorDark: '#192737', colorLight: '#ffffff',
       correctLevel: QRCode.CorrectLevel.M
     });
 

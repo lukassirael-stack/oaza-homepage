@@ -225,6 +225,7 @@ function esc(s){
 function fmt(x){ return Number(x).toLocaleString('cs-CZ'); }
 function cenaText(a){
   if(a.platba_typ==='zdarma') return 'Vstup zdarma';
+  if(a.platba_typ==='dobrovolny') return 'Dobrovolný příspěvek';
   const c=[];
   if(a.cena_czk!=null) c.push(fmt(a.cena_czk)+' Kč');
   if(a.cena_eur!=null) c.push(fmt(a.cena_eur)+' €');
@@ -444,6 +445,16 @@ function prepocitej(){
   const symbol=mena==='eur'?'€':'Kč';
   const osob=Math.max(1,parseInt((document.getElementById('f_osob')||{}).value,10)||1);
   const jednotka=mena==='eur'?a.cena_eur:a.cena_czk;
+  if(a.platba_typ==='dobrovolny'){
+    /* výši příspěvku volí účastník; souhrn ukáže jen zvolené přespání */
+    const chD=document.getElementById('f_prespani');
+    const jP=mena==='eur'?a.prespani_cena_eur:a.prespani_cena_czk;
+    const noc=(chD && chD.checked && jP!=null) ? Number(jP)*osob : 0;
+    box.style.display='block';
+    box.innerHTML='<div class="souhrn-radek">Vstup: <strong>dobrovolný příspěvek na místě</strong></div>'+
+      (noc?'<div class="souhrn-radek">Přespání '+osob+'× '+fmt(jP)+' '+symbol+' = <strong>'+fmt(noc)+' '+symbol+'</strong></div>':'');
+    return;
+  }
   if(a.platba_typ==='zdarma' || jednotka==null){ box.style.display='none'; return; }
 
   const vstup=Number(jednotka)*osob;
@@ -575,6 +586,9 @@ function ukazUspech(data, email){
       '<p class="pozn">Naskenujte QR v bankovní aplikaci. Kompletní platební údaje najdete v e-mailu.<br>Místo vám rezervujeme po připsání platby.</p>';
   }else if(data.platba_typ==='online'){
     platba='<p class="pozn">Platební údaje vám zašleme e-mailem.</p>';
+  }else if(data.platba_typ==='dobrovolny'){
+    platba='<p>Vstup je za <strong>dobrovolný příspěvek</strong>. Jeho výši necháváme na vás a předáte ho na místě.</p>'+
+      (castkaStr?'<p>Přespání <strong>'+castkaStr+'</strong> se hradí na místě při příchodu.</p>':'');
   }else if(data.platba_typ==='na_miste'){
     platba=castkaStr?'<p>Částka <strong>'+castkaStr+'</strong> se hradí na místě při příchodu.</p>':'<p>Platba probíhá na místě.</p>';
   }else{
@@ -639,7 +653,7 @@ function vlozJsonLd(a){
     };
     const nabidky=[];
     if(a.platba_typ==='zdarma') nabidky.push(nabidka(0,'CZK'));
-    else {
+    else if(a.platba_typ!=='dobrovolny') {
       if(a.cena_czk!=null) nabidky.push(nabidka(a.cena_czk,'CZK'));
       if(a.cena_eur!=null) nabidky.push(nabidka(a.cena_eur,'EUR'));
     }

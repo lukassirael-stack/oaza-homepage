@@ -309,6 +309,7 @@ const STAVY = {
 };
 function cenaText(a){
   if(a.platba_typ==='zdarma') return 'Vstup zdarma';
+  if(a.platba_typ==='dobrovolny') return 'Dobrovolný příspěvek';
   const c=[];
   if(a.cena_czk!=null) c.push(Number(a.cena_czk).toLocaleString('cs-CZ')+' Kč');
   if(a.cena_eur!=null) c.push(Number(a.cena_eur).toLocaleString('cs-CZ')+' €');

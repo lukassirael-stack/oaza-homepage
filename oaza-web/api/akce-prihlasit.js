@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     }
 
     // --- platba ---
-    const platba = akce.platba_typ; // 'online' | 'na_miste' | 'zdarma'
+    const platba = akce.platba_typ; // 'online' | 'na_miste' | 'dobrovolny' | 'zdarma'
     let castka = null;
     let prespani_castka = null;
     // Příplatek za přespání se počítá za osobu. Pro cenu za celou přihlášku
@@ -98,7 +98,8 @@ module.exports = async (req, res) => {
       else if (akce.cena_czk != null) mena = 'czk';
       else if (akce.cena_eur != null) mena = 'eur';
       else mena = 'czk';
-      const jednotka = mena === 'eur' ? akce.cena_eur : akce.cena_czk;
+      // dobrovolný příspěvek: výši volí účastník na místě, vstup se neúčtuje
+      const jednotka = platba === 'dobrovolny' ? null : (mena === 'eur' ? akce.cena_eur : akce.cena_czk);
       castka = jednotka != null ? Number(jednotka) * pocet_osob : null;
 
       // příplatek za přespání v meditační místnosti — částku určuje vždy server,
@@ -118,7 +119,7 @@ module.exports = async (req, res) => {
 
     // počáteční stav platby
     const stav_platby = platba === 'zdarma' ? 'zdarma'
-      : platba === 'na_miste' ? 'na_miste'
+      : (platba === 'na_miste' || platba === 'dobrovolny') ? 'na_miste'
       : 'ceka_na_platbu';
 
     // --- zápis přihlášky (VS přidělí sekvence automaticky) ---
@@ -223,6 +224,13 @@ function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInf
       </td></tr>` : ''}
       <tr><td style="font-family:Arial,sans-serif;font-size:13px;color:#8a7d72;padding-top:6px;">
         Místo na akci vám rezervujeme po připsání platby. Pokud QR nejde naskenovat, zadejte údaje ručně.
+      </td></tr>`;
+  } else if (platba === 'dobrovolny') {
+    platebniSekce = `
+      <tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Dobrovolný příspěvek</td></tr>
+      <tr><td style="font-family:Arial,sans-serif;font-size:15px;color:${TXT};line-height:1.7;">
+        Vstup je za <b>dobrovolný příspěvek</b>. Jeho výši necháváme na vás a předáte ho na místě.
+        ${castka != null ? `<br>Přespání <b>${castkaStr}</b> se hradí na místě při příchodu.` : ''}
       </td></tr>`;
   } else if (platba === 'na_miste') {
     platebniSekce = `

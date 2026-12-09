@@ -148,7 +148,7 @@ export function akceHtml(a, vsechny) {
 <meta property="og:site_name" content="Oáza Adamanthea">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${esc(a.obrazek_url || WEB + '/img/og-nahled.jpg')}">
+<meta property="og:image" content="${esc(a.obrazek_url || WEB + '/img/og-nahled-zima-2026.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json(eventLd(a))}</script>
 <script type="application/ld+json">${json(crumbs)}</script>

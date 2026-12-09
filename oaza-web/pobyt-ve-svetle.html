@@ -121,9 +121,9 @@ nav .btn{font-family:'Cormorant Garamond',serif;font-size:18px;padding:11px 26px
 .pvs-cta-btn:hover{background:rgba(255,255,255,.22);border-color:#fff;transform:translateY(-2px)}
 .pvs-cta-note{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.3)}
 /* odkaz na dárkový poukaz na pobyt — zlatá linka pod hlavním tlačítkem */
-.pvs-cta-darek{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;margin-top:6px;border:1px solid rgba(232,201,122,.75);border-radius:50px;background:rgba(232,201,122,.14);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#f3deaa;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:10px 26px 10px 22px;text-shadow:0 1px 10px rgba(0,0,0,.4);transition:background .3s,border-color .3s,transform .3s}
-.pvs-cta-darek svg{width:18px;height:18px;flex:none}
-.pvs-cta-darek:hover{background:rgba(232,201,122,.28);border-color:#f3deaa;transform:translateY(-2px)}
+.pvs-cta-darek{display:inline-flex;align-items:center;justify-content:center;gap:11px;white-space:nowrap;margin-top:4px;background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.45);border-radius:50px;color:#fff;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:10px 28px 10px 24px;text-shadow:0 1px 12px rgba(0,0,0,.35);transition:background .3s,border-color .3s,transform .3s}
+.pvs-cta-darek svg{width:18px;height:18px;flex:none;color:#f1d68f}
+.pvs-cta-darek:hover{background:rgba(255,255,255,.2);border-color:#fff;transform:translateY(-2px)}
 #kalendar{scroll-margin-top:24px}
 
 
@@ -363,8 +363,8 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
 }
 @media(max-width:760px){
   .pvs-cta-btn{padding:12px 24px 12px 20px;font-size:17px;letter-spacing:.12em}
-  .pvs-cta-darek{font-size:14px;letter-spacing:.05em;gap:8px;padding:9px 16px 9px 13px}
-  .pvs-cta-darek svg{width:16px;height:16px}
+  .pvs-cta-darek{font-size:15px;letter-spacing:.12em;gap:10px;padding:10px 22px 10px 18px}
+  .pvs-cta-darek .dl{display:none}
   .pvs2{padding:60px 20px 20px}
   .pvs2-gallery{grid-template-columns:1fr;gap:14px}
   .pvs2-gallery img{aspect-ratio:16/10}
@@ -594,7 +594,7 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
       <div class="pvs-cta">
         <a class="pvs-cta-btn" href="#kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg>Volné termíny</a>
         <span class="pvs-cta-note">Kalendář obsazenosti a rezervace na jeden klik</span>
-        <a class="pvs-cta-darek" href="/darkovy-poukaz?sluzba=pobyt-noc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6-4.5-6-2s3.5 2 6 2zm0 0c1.5-4 6-4.5 6-2s-3.5 2-6 2z"/></svg>Dárkový poukaz na pobyt</a>
+        <a class="pvs-cta-darek" href="/darkovy-poukaz?sluzba=pobyt-noc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6-4.5-6-2s3.5 2 6 2zm0 0c1.5-4 6-4.5 6-2s-3.5 2-6 2z"/></svg><span>Dárkový poukaz<span class="dl"> na pobyt</span></span></a>
       </div>
       <p class="pvs-perex">
         Představte si místo uprostřed lesa, kde na chvíli utichne svět.<br>

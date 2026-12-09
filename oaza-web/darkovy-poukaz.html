@@ -352,6 +352,10 @@ const castka=()=>{ const n=Math.round(Number($('#castka').value)); return Number
 const fmtKc=n=>n.toLocaleString('cs-CZ').replace(/\s/g,'\u00A0')+'\u00A0'+MEZE[STAV.mena].znak;
 const meze=()=>MEZE[STAV.mena];
 const sluzba=()=>SLUZBY.find(x=>x[0]===STAV.sluzba)||null;
+// Příchod ze stránky služby (/darkovy-poukaz?sluzba=…): předvybraná služba a její varianty (pobyt-noc, pobyt-vikend) jsou v seznamu první.
+let PREDVYBER=null;
+const sluzbyVPoradi=()=>{ if(!PREDVYBER) return SLUZBY; const sk=PREDVYBER.split('-')[0], je=x=>x[0]===PREDVYBER||x[0].split('-')[0]===sk;
+  return [...SLUZBY.filter(x=>x[0]===PREDVYBER), ...SLUZBY.filter(x=>je(x)&&x[0]!==PREDVYBER), ...SLUZBY.filter(x=>!je(x))]; };
 const cenaSluzby=x=>STAV.mena==='EUR'?x[3]:x[2];
 // částka, která se zaplatí: vlastní hodnota, nebo cena vybrané služby
 const kPlatbe=()=>STAV.typ==='sluzba' ? (sluzba()?cenaSluzby(sluzba()):0) : castka();
@@ -413,7 +417,7 @@ function volby(){
   const m=meze(); $('#mena-znak').textContent=m.znak; $('#castka').min=m.min; $('#castka').max=m.max;
   $('#castka-rada').textContent=`Zvol libovolnou částku od ${m.min} do ${m.max.toLocaleString('cs-CZ')} ${m.znak}.`;
   $('#ukazat-cenu').checked=STAV.cena;
-  $('#sluzby').innerHTML=SLUZBY.map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}</b></div>`).join('');
+  $('#sluzby').innerHTML=sluzbyVPoradi().map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}</b></div>`).join('');
   document.querySelectorAll('#sluzby .sluzba-radek').forEach(r=>{ const zvol=()=>{ STAV.sluzba=r.dataset.s; volby(); nahled(); uloz(); chyba(''); }; r.onclick=zvol; r.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zvol(); } }; });
 }
 function chyba(t,el){ const e=$('#chyba'); e.style.color=''; e.textContent=t||''; if(t && el){ el.focus(); el.scrollIntoView({block:'center',behavior:'smooth'}); } return false; }
@@ -479,12 +483,14 @@ function lupaZavri(){ $('#lupa').classList.remove('otevreno'); $('#lupa-obsah').
   // odkaz ze stránky služby: /darkovy-poukaz?sluzba=aura otevře Poukaz na službu s předvybranou položkou (výběr jde dál měnit)
   const zUrl=new URLSearchParams(location.search), predSluzba=zUrl.get('sluzba');
   if(predSluzba && SLUZBY.some(x=>x[0]===predSluzba)){
-    STAV.typ='sluzba'; STAV.sluzba=predSluzba; uloz();
+    STAV.typ='sluzba'; STAV.sluzba=predSluzba; PREDVYBER=predSluzba; uloz();
     zUrl.delete('sluzba'); const zb=zUrl.toString(); history.replaceState(null,'',location.pathname+(zb?'?'+zb:'')+location.hash);
   }
   const d=dnes(), max=ymd(new Date(Date.now()+ODESLAT_DNU*86400000));
   const den=$('#obd_den'); den.min=d; den.max=max; if(!den.value || den.value<d || den.value>max) den.value=d;
   volby(); nahled();
+  // s předvybranou službou rovnou ukážeme výběr — vybraný řádek je hned na očích
+  if(PREDVYBER) requestAnimationFrame(()=>{ const t=$('#typ-volby'); if(t) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top+window.scrollY-16)); });
   POLE.forEach(k=>$('#'+k).addEventListener('input',()=>{ nahled(); uloz(); }));
   document.querySelectorAll('#dor-volby .volba').forEach(v=>v.onclick=()=>{ STAV.dor=v.dataset.dor; volby(); uloz(); if(STAV.dor==='obdarovany') $('#obd_email').focus(); });
   document.querySelectorAll('#typ-volby .volba').forEach(v=>v.onclick=()=>{ STAV.typ=v.dataset.typ; volby(); nahled(); uloz(); chyba(''); });

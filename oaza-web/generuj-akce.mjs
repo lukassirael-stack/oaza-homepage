@@ -41,6 +41,14 @@ const KANDIDATI_INDEX = [
 const TITULKA = KANDIDATI_INDEX.find(existsSync);
 const POCET_NA_TITULCE = 3;
 
+// sitemap.xml: stejná logika hledání — do ní se zapisují adresy aktuálních akcí
+const KANDIDATI_SITEMAP = [
+  join(KOREN, 'sitemap.xml'),
+  join(KOREN, 'oaza-web', 'sitemap.xml')
+];
+const SITEMAP = KANDIDATI_SITEMAP.find(existsSync);
+const WEB = 'https://oaza-adamanthea.cz';
+
 const API_URL = 'https://oaza-adamanthea.cz/api/akce-list';
 
 if(!SOUBOR){
@@ -143,6 +151,73 @@ function kartaTitulka(a){
 }
 
 /* ------------------------------------------------------------------ */
+/*  Vyhledávače: JSON-LD Event pro /akce a adresy akcí do sitemap.xml  */
+/*  (shodné s tím, co vkládá JavaScript na stránce detailu akce)       */
+/* ------------------------------------------------------------------ */
+
+function eventLd(a){
+  const url   = WEB + '/akce/' + encodeURIComponent(a.slug);
+  const misto = String(a.misto || '').trim();
+  const jeOnline = /d[aá]lkov|online|p[řr]enos/i.test(misto);
+  const jeOaza   = !misto || /halenkovice|o[aá]za/i.test(misto);
+  const ld = {
+    '@type': 'Event',
+    name: a.nazev || '',
+    url,
+    eventStatus: a.stav === 'zrusena' ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
+    eventAttendanceMode: jeOnline ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+    organizer: { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB },
+    performer: String(a.host || '').trim()
+      ? { '@type': 'Person', name: String(a.host).trim() }
+      : { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB }
+  };
+  if(a.datum_od)    ld.startDate = a.datum_od;
+  if(a.datum_konec) ld.endDate   = a.datum_konec;
+  if(jeOnline){
+    ld.location = { '@type': 'VirtualLocation', url };
+  } else if(jeOaza){
+    ld.location = { '@type': 'Place', name: 'Oáza Adamanthea',
+      address: { '@type': 'PostalAddress', streetAddress: 'Halenkovice 400', addressLocality: 'Halenkovice', postalCode: '763 63', addressRegion: 'Zlínský kraj', addressCountry: 'CZ' } };
+  } else {
+    ld.location = { '@type': 'Place', name: misto, address: misto };
+  }
+  if(a.obrazek_url) ld.image = [a.obrazek_url];
+  const popis = String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g,'').replace(/\s+/g,' ').trim().slice(0, 300);
+  ld.description = popis || ((a.nazev || 'Akce') + (a.datum_text ? ' – ' + a.datum_text : '') +
+    (jeOnline ? '. Dálková akce Oázy Adamanthea.' : '. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
+  const nabidka = (cena, mena) => {
+    const o = { '@type': 'Offer', url, price: String(cena), priceCurrency: mena,
+      availability: a.stav === 'obsazena' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' };
+    if(a.vytvoreno) o.validFrom = String(a.vytvoreno).slice(0, 10);
+    return o;
+  };
+  const nabidky = [];
+  if(a.platba_typ === 'zdarma') nabidky.push(nabidka(0, 'CZK'));
+  else if(a.platba_typ !== 'dobrovolny'){
+    if(a.cena_czk != null) nabidky.push(nabidka(a.cena_czk, 'CZK'));
+    if(a.cena_eur != null) nabidky.push(nabidka(a.cena_eur, 'EUR'));
+  }
+  if(nabidky.length) ld.offers = nabidky.length === 1 ? nabidky[0] : nabidky;
+  return ld;
+}
+
+function jsonLdAkci(akce){
+  const platne = akce.filter(a => a.slug && a.datum_od);
+  if(!platne.length) return '';
+  const ld = { '@context': 'https://schema.org', '@graph': platne.map(eventLd) };
+  return '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
+}
+
+function sitemapAkci(akce){
+  return akce
+    .filter(a => a.slug && a.stav !== 'zrusena')
+    .map(a => `  <url><loc>${WEB}/akce/${encodeURIComponent(a.slug)}</loc>`
+            + (a.vytvoreno ? `<lastmod>${String(a.vytvoreno).slice(0, 10)}</lastmod>` : '')
+            + `<changefreq>weekly</changefreq><priority>0.7</priority></url>`)
+    .join('\n');
+}
+
+/* ------------------------------------------------------------------ */
 /*  Samoinstalace: při prvním běhu vloží značky do akce.html           */
 /* ------------------------------------------------------------------ */
 
@@ -213,6 +288,24 @@ const grid = akce.length
 
 html = nahradMeziZnackami(html, '<!-- AKCE:START -->', '<!-- AKCE:END -->', grid, 'akce.html');
 
+// JSON-LD Event všech vypsaných akcí do hlavičky (značky se při prvním běhu vloží samy)
+if(!html.includes('<!-- AKCE-LD:START -->')){
+  if(!html.includes('</head>')) throw new Error('V akce.html chybí </head> — generování zastaveno.');
+  html = html.replace('</head>', '<!-- AKCE-LD:START --><!-- AKCE-LD:END -->\n</head>');
+}
+html = nahradMeziZnackami(html, '<!-- AKCE-LD:START -->', '<!-- AKCE-LD:END -->', jsonLdAkci(akce), 'akce.html');
+
+/* --- sitemap.xml ---------------------------------------------------- */
+let xmlSitemap = null;
+if(SITEMAP){
+  xmlSitemap = readFileSync(SITEMAP, 'utf8');
+  if(!xmlSitemap.includes('<!-- AKCE:START -->')){
+    if(!xmlSitemap.includes('</urlset>')) throw new Error('V sitemap.xml chybí </urlset> — generování zastaveno.');
+    xmlSitemap = xmlSitemap.replace('</urlset>', '<!-- AKCE:START --><!-- AKCE:END -->\n</urlset>');
+  }
+  xmlSitemap = nahradMeziZnackami(xmlSitemap, '<!-- AKCE:START -->', '<!-- AKCE:END -->', sitemapAkci(akce), 'sitemap.xml');
+}
+
 /* --- titulka -------------------------------------------------------- */
 // API už proběhlé akce nevrací, takže bereme prostě první tři.
 // Zrušené na titulku nepatří — ty ať si člověk najde v kalendáři.
@@ -237,5 +330,11 @@ if(htmlTitulka){
   console.log(`✓ Zapečeny nejbližší akce (max ${POCET_NA_TITULCE}) do index.html.`);
 } else {
   console.warn('! index.html jsem nenašel — titulka nebyla aktualizována.');
+}
+if(xmlSitemap){
+  writeFileSync(SITEMAP, xmlSitemap);
+  console.log('✓ Adresy akcí zapsány do sitemap.xml.');
+} else {
+  console.warn('! sitemap.xml jsem nenašel — adresy akcí nebyly zapsány.');
 }
 console.log('Hotovo.');

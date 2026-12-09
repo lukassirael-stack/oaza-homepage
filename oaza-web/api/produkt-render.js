@@ -2,6 +2,9 @@
 // Lidé dostávají interaktivní produkt.html; boti přes rewrite ve vercel.json dostanou
 // tuto stránku se stejným obsahem (název, fotky, cena, popis) + JSON-LD Product.
 // GET /api/produkt-render?slug=X
+// GET /api/produkt-render?akce=X  → detail akce (api/_akce-render.js; limit 12 funkcí je vyčerpaný)
+
+import { akceRender } from './_akce-render.js';
 
 const WEB = 'https://oaza-adamanthea.cz';
 
@@ -10,6 +13,9 @@ const esc = s => String(s == null ? '' : s)
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 export default async function handler(req, res) {
+  // detail akce pro vyhledávače: /api/produkt-render?akce=SLUG (viz api/_akce-render.js)
+  if (req.query && req.query.akce) return akceRender(req, res);
+
   const URL = process.env.SUPABASE_URL;
   const KEY = process.env.SUPABASE_SERVICE_KEY;
   if (!URL || !KEY) return res.status(500).send('Chybí SUPABASE_URL / SUPABASE_SERVICE_KEY.');

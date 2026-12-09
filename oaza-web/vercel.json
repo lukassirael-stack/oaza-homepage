@@ -415,6 +415,17 @@
     },
     {
       "source": "/akce/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Google-InspectionTool|bingbot|SeznamBot|DuckDuckBot|Applebot|YandexBot).*"
+        }
+      ],
+      "destination": "/api/produkt-render?akce=:slug"
+    },
+    {
+      "source": "/akce/:slug",
       "destination": "/akce-detail?slug=:slug"
     }
   ],

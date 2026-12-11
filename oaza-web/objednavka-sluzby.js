@@ -17,6 +17,7 @@
    Klíč je adresa stránky (např. /terapie-v-oaze → 'terapie-v-oaze').
    Typy polí: text (výchozí) · 'dlouhy' (víceřádkový) · 'vyber' (rozbalovací) · 'volba' (přepínač)
               · 'zaskrt' (zaškrtávací políčko) · vstup:'date' (den) · vstup:'number' (počet, od–do)
+              · kdyz: { pole, hodnota } ukáže pole jen při dané volbě v jiném poli
    druh: 'poptávka' změní oslovení v textech a e-mailech (výchozí je objednávka).
    ===================================================================== */
 (function () {
@@ -108,7 +109,9 @@
       nazev: 'Full spektrum terapie',
       titul: 'Objednávka terapie',
       uvod: 'Full spektrum terapie · po odeslání se ti ozveme s nabídkou termínu.',
-      pole: [termin(), forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter – pomoc v centru', 'Barter – moje služba', 'Barter – propagace a doporučení'] }, { n: 'Téma, se kterým přicházíš', typ: 'dlouhy', nizky: true, ph: 'stručně, pár vět stačí' }]
+      pole: [termin(), forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter'] },
+        { n: 'Závazný termín platby', povinne: true, ph: 'do kdy platbu pošleš', kdyz: { pole: 'Energetická výměna', hodnota: 'Příslib platby do budoucna' } },
+        { n: 'Co můžeš nabídnout?', typ: 'dlouhy', nizky: true, povinne: true, ph: 'pomoc v našem centru, tvoje služba, propagace, sdílení, doporučení, recenze…', kdyz: { pole: 'Energetická výměna', hodnota: 'Barter' } }, { n: 'Téma, se kterým přicházíš', typ: 'dlouhy', nizky: true, ph: 'stručně, pár vět stačí' }]
     },
     'terapie-v-oaze': {
       nazev: 'Terapie v Oáze',
@@ -415,6 +418,24 @@
       zdroj.prvek.addEventListener('change', srovnej);
       f.prvek.addEventListener('input', srovnej);
       f.srovnej = srovnej;
+    });
+
+    // pole, které se ukáže jen při určité volbě v jiném poli (def.kdyz = { pole, hodnota })
+    vsechna.forEach(function (f) {
+      if (!f.def.kdyz) return;
+      var zdroj = vsechna.filter(function (g) { return g.def.n === f.def.kdyz.pole; })[0];
+      if (!zdroj) return;
+      var cti = f.cti, povinne = !!f.def.povinne, skryte = true;
+      f.cti = function () { return skryte ? '' : cti(); };
+      function ukaz() {
+        skryte = zdroj.cti() !== f.def.kdyz.hodnota;
+        f.uzel.style.display = skryte ? 'none' : '';
+        f.def.povinne = povinne && !skryte;
+        if (skryte) f.uzel.classList.remove('os-chyba');
+      }
+      zdroj.uzel.addEventListener('change', ukaz);
+      f.srovnej = ukaz;
+      ukaz();
     });
 
     // skryté kontrolní pole (vyplní ho jen automat)

@@ -16,6 +16,7 @@ const SLUZBY = {
   'foceni-aury-a-caker':           { nazev: 'Focení aury a diagnostika čaker', dalsi: 'Brzy se vám ozveme s nabídkou termínu.' },
   'shamballa-zasveceni':           { nazev: 'Shamballa zasvěcení', dalsi: 'Brzy se vám ozveme a domluvíme termín zasvěcení.' },
   'terapie-hojnosti-a-prosperity': { nazev: 'Terapie hojnosti a prosperity', dalsi: 'Brzy se vám ozveme s nabídkou termínu.' },
+  'terapie-pro-terapeuty': { nazev: 'Full spektrum terapie', dalsi: 'Brzy se ti ozveme s nabídkou termínu.' },
   'terapie-v-oaze':                { nazev: 'Terapie v Oáze', dalsi: 'Brzy se vám ozveme s nabídkou termínu.' },
   'rodove-klice':                  { nazev: 'Rodové klíče', dalsi: 'Brzy se vám ozveme s nabídkou termínu.' },
   'kraniosakralni-terapie':        { nazev: 'Kraniosakrální terapie & Divine Healing', dalsi: 'Ozveme se vám do 24 hodin s nabídkou termínu.' },

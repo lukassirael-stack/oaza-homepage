@@ -104,6 +104,12 @@
       uvod: 'Hojnost a prosperita · po odeslání se vám ozveme s nabídkou termínu.',
       pole: [termin(), forma('Osobně v Oáze', 'Online'), vzkaz()]
     },
+    'terapie-pro-terapeuty': {
+      nazev: 'Full spektrum terapie',
+      titul: 'Objednávka terapie',
+      uvod: 'Full spektrum terapie · po odeslání se ti ozveme s nabídkou termínu.',
+      pole: [termin(), forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter – pomoc v centru', 'Barter – moje služba', 'Barter – propagace a doporučení'] }, { n: 'Téma, se kterým přicházíš', typ: 'dlouhy', nizky: true, ph: 'stručně, pár vět stačí' }]
+    },
     'terapie-v-oaze': {
       nazev: 'Terapie v Oáze',
       titul: 'Objednávka sezení',

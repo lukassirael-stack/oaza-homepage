@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const url = `${WEB}/produkt/${encodeURIComponent(p.slug)}`;
     const fotky = p.fotky || [];
     const popisCisty = String(p.popis || '').replace(/\s+/g, ' ').trim();
-    const desc = (popisCisty || `Ručně vybraný kus z Bali Shopu Oázy Adamanthea — ${p.nazev}.`).slice(0, 158);
+    const desc = Array.from(popisCisty || `Ručně vybraný kus z Bali Shopu Oázy Adamanthea — ${p.nazev}.`).slice(0, 158).join('').trim();
 
     // mapa kategorií slug → název
     let katNazev = p.kategorie || '';

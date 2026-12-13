@@ -85,10 +85,12 @@ function esc(s){
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function fmt(x){ return Number(x).toLocaleString('cs-CZ'); }
+// řez po celých znacích: emoji (dvojice kódových jednotek) zůstane vcelku
+function rez(s, n){ return Array.from(String(s ?? '')).slice(0, n).join('').trim(); }
 function zkrat(s, n = 140){
   if(!s) return '';
   const t = String(s).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-  return t.length > n ? t.slice(0, n) + '…' : t;
+  return Array.from(t).length > n ? rez(t, n) + '…' : t;
 }
 function cenaText(a){
   if(a.platba_typ === 'zdarma') return 'Vstup zdarma';
@@ -182,7 +184,7 @@ function eventLd(a){
     ld.location = { '@type': 'Place', name: misto, address: misto };
   }
   if(a.obrazek_url) ld.image = [a.obrazek_url];
-  const popis = String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g,'').replace(/\s+/g,' ').trim().slice(0, 300);
+  const popis = rez(String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(), 300);
   ld.description = popis || ((a.nazev || 'Akce') + (a.datum_text ? ' – ' + a.datum_text : '') +
     (jeOnline ? '. Dálková akce Oázy Adamanthea.' : '. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
   const nabidka = (cena, mena) => {

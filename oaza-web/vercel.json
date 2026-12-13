@@ -349,6 +349,156 @@
       "source": "/healy",
       "destination": "/nabidka-sluzeb",
       "permanent": true
+    },
+    {
+      "source": "/pobyty",
+      "destination": "/pobyt",
+      "permanent": true
+    },
+    {
+      "source": "/terapie-hojnosti",
+      "destination": "/terapie-hojnosti-a-prosperity",
+      "permanent": true
+    },
+    {
+      "source": "/flow-disc",
+      "destination": "/bali-shop",
+      "permanent": true
+    },
+    {
+      "source": "/terapie-k-početí-dítěte",
+      "destination": "/terapie-v-oaze",
+      "permanent": true
+    },
+    {
+      "source": "/terapie-k-poceti-ditete",
+      "destination": "/terapie-v-oaze",
+      "permanent": true
+    },
+    {
+      "source": "/rozkvet-pro-zeny",
+      "destination": "/akce",
+      "permanent": true
+    },
+    {
+      "source": "/rozkvět-pro-ženy",
+      "destination": "/akce",
+      "permanent": true
+    },
+    {
+      "source": "/kalend%C3%A1%C5%99-akc%C3%AD",
+      "destination": "/akce",
+      "permanent": true
+    },
+    {
+      "source": "/port%C3%A1lov%C3%A1-zahrada",
+      "destination": "/portalova-zahrada",
+      "permanent": true
+    },
+    {
+      "source": "/pobyt-ve-sv%C4%9Btle",
+      "destination": "/pobyt-ve-svetle",
+      "permanent": true
+    },
+    {
+      "source": "/nab%C3%ADdka-slu%C5%BEeb",
+      "destination": "/nabidka-sluzeb",
+      "permanent": true
+    },
+    {
+      "source": "/o-n%C3%A1s",
+      "destination": "/o-nas",
+      "permanent": true
+    },
+    {
+      "source": "/pron%C3%A1jem-prostor",
+      "destination": "/pronajem-prostor",
+      "permanent": true
+    },
+    {
+      "source": "/rodov%C3%A9-kl%C3%AD%C4%8De",
+      "destination": "/rodove-klice",
+      "permanent": true
+    },
+    {
+      "source": "/kraniosakr%C3%A1ln%C3%AD-terapie",
+      "destination": "/kraniosakralni-terapie",
+      "permanent": true
+    },
+    {
+      "source": "/harmonizace-a-o%C4%8Dista-prostoru",
+      "destination": "/harmonizace-a-ocista-prostoru",
+      "permanent": true
+    },
+    {
+      "source": "/shamballa-zasv%C4%9Bcen%C3%AD",
+      "destination": "/shamballa-zasveceni",
+      "permanent": true
+    },
+    {
+      "source": "/terapie-v-o%C3%A1ze",
+      "destination": "/terapie-v-oaze",
+      "permanent": true
+    },
+    {
+      "source": "/karma-minul%C3%A9-%C5%BEivoty",
+      "destination": "/karma-minule-zivoty",
+      "permanent": true
+    },
+    {
+      "source": "/focen%C3%AD-aury-a-%C4%8Daker",
+      "destination": "/foceni-aury-a-caker",
+      "permanent": true
+    },
+    {
+      "source": "/d%C3%A1lkov%C3%A1-harmonizace-aury",
+      "destination": "/dalkova-harmonizace-aury",
+      "permanent": true
+    },
+    {
+      "source": "/harmonizace-jm%C3%A9na-a-p%C5%99%C3%ADjmen%C3%AD",
+      "destination": "/harmonizace-jmena-a-prijmeni",
+      "permanent": true
+    },
+    {
+      "source": "/spolupr%C3%A1ce",
+      "destination": "/spoluprace",
+      "permanent": true
+    },
+    {
+      "source": "/vesm%C3%ADrn%C3%BD-k%C3%B3d-zrozen%C3%AD",
+      "destination": "/vesmirny-kod-zrozeni",
+      "permanent": true
+    },
+    {
+      "source": "/vylad%C4%9Bn%C3%AD",
+      "destination": "/vyladeni",
+      "permanent": true
+    },
+    {
+      "source": "/obchodn%C3%AD-podm%C3%ADnky",
+      "destination": "/obchodni-podminky",
+      "permanent": true
+    },
+    {
+      "source": "/aktivace-osobn%C3%ADho-port%C3%A1lu",
+      "destination": "/portalova-zahrada",
+      "permanent": true
+    },
+    {
+      "source": "/d%C3%A1lkov%C3%A1-harmonizace",
+      "destination": "/dalkova-harmonizace-aury",
+      "permanent": true
+    },
+    {
+      "source": "/terapie-k-po%C4%8Det%C3%AD-d%C3%ADt%C4%9Bte",
+      "destination": "/terapie-v-oaze",
+      "permanent": true
+    },
+    {
+      "source": "/rozkv%C4%9Bt-pro-%C5%BEeny",
+      "destination": "/akce",
+      "permanent": true
     }
   ],
   "rewrites": [

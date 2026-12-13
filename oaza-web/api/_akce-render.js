@@ -1,3 +1,5 @@
+// řez po celých znacích: emoji (dvojice kódových jednotek) zůstane vcelku
+const rez = (t, n) => Array.from(String(t ?? '')).slice(0, n).join('').trim();
 // api/_akce-render.js — HTML verze detailu akce pro vyhledávače (Google, Seznam, Bing…).
 // Lidé dostávají interaktivní akce-detail.html; vyhledávače přes rewrite ve vercel.json
 // dostanou tuto stránku se stejným obsahem (název, termín, místo, cena, popis) + JSON-LD Event.
@@ -85,7 +87,7 @@ export function eventLd(a) {
     ld.location = { '@type': 'Place', name: misto, address: misto };
   }
   if (a.obrazek_url) ld.image = [a.obrazek_url];
-  const popis = String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const popis = rez(String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim(), 300);
   ld.description = popis || ((a.nazev || 'Akce') + (a.datum_text ? ' – ' + a.datum_text : '') +
     (jeOnline ? '. Dálková akce Oázy Adamanthea.' : '. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
   const nabidka = (cena, mena) => {
@@ -117,7 +119,7 @@ export function akceHtml(a, vsechny) {
   const cena = cenaText(a);
   const host = String(a.host || '').trim();
   const popisCisty = String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
-  const desc = (popisCisty || `${a.nazev}${datum ? ' — ' + datum : ''}. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.`).slice(0, 155);
+  const desc = rez((popisCisty || `${a.nazev}${datum ? ' — ' + datum : ''}. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.`), 155);
   const titulek = `${a.nazev || 'Akce'}${datum ? ' — ' + datum : ''} | Oáza Adamanthea`;
   const stav = a.stav === 'obsazena' ? 'Obsazeno' : (a.stav === 'zrusena' ? 'Zrušeno' : '');
 

@@ -108,8 +108,12 @@
     'terapie-pro-terapeuty': {
       nazev: 'Full spektrum terapie',
       titul: 'Objednávka terapie',
-      uvod: 'Full spektrum terapie · po odeslání se ti ozveme s nabídkou termínu.',
-      pole: [termin(), forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter'] },
+      uvod: 'Full spektrum terapie · po odeslání se ti ozveme a termín potvrdíme.',
+      pole: [
+        // volné termíny – při změně upravit i karty „Volné termíny“ v terapie-pro-terapeuty.html
+        { n: 'Termín', typ: 'vyber', moznosti: ['Pátek 18. 12. v 10:00', 'Pondělí 21. 12. v 10:00', 'Úterý 22. 12. v 18:00', 'Jiný termín'] },
+        { n: 'Preferovaný termín', ph: 'např. všední den dopoledne, víkend…', kdyz: { pole: 'Termín', hodnota: 'Jiný termín' } },
+        forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter'] },
         { n: 'Závazný termín platby', povinne: true, ph: 'do kdy platbu pošleš', kdyz: { pole: 'Energetická výměna', hodnota: 'Příslib platby do budoucna' } },
         { n: 'Co můžeš nabídnout?', typ: 'dlouhy', nizky: true, povinne: true, ph: 'pomoc v našem centru, tvoje služba, propagace, sdílení, doporučení, recenze…', kdyz: { pole: 'Energetická výměna', hodnota: 'Barter' } }, { n: 'Téma, se kterým přicházíš', typ: 'dlouhy', nizky: true, ph: 'stručně, pár vět stačí' }]
     },

@@ -513,7 +513,9 @@ function render(){
   else if(s==='drahe')list.sort((a,b)=>(b[pole]||0)-(a[pole]||0));
   else if(s==='az')list.sort((a,b)=>a.nazev.localeCompare(b.nazev,'cs'));
   else if(s==='nove')list.sort((a,b)=>new Date(b.vytvoreno)-new Date(a.vytvoreno));
-  // 'dop' = pořadí z API (pole Pořadí, pak nejnovější); Doporučujeme pořadí v katalogu nemění
+  // 'dop' = pořadí z API (pole Pořadí, pak nejnovější); Doporučujeme pořadí v katalogu nemění.
+  // Dražší kusy (nad DRAHE) jdou až za ostatní, uvnitř obou skupin zůstává pořadí z adminu.
+  else list.sort((a,b)=>jeDrahy(a)-jeDrahy(b));
 
 
   const filtrAktivni = STAV.kat!=='vse' || STAV.q || STAV.barva || STAV.cmin!=null || STAV.cmax!=null;
@@ -566,8 +568,12 @@ document.addEventListener('pointerover',e=>{
   const k=e.target.closest&&e.target.closest('.karta-prod'); if(!k) return;
   const d=k.querySelector('img.druha[data-src]'); if(d){ d.src=d.dataset.src; d.removeAttribute('data-src'); }
 },{passive:true});
+// hranice „dražšího kusu“ pro výchozí řazení a pás Vybráno (Kč / €)
+const DRAHE={cena:3000,cena_eur:120};
+function jeDrahy(p){ const pole=cenaPole(); return (p[pole]||0)>DRAHE[pole] ? 1 : 0; }
 function renderVybrano(){
-  const v=VSE.filter(p=>p.doporucujeme).slice(0,5);
+  // doporučené kusy do hranice DRAHE napřed, dražší až za nimi
+  const v=VSE.filter(p=>p.doporucujeme).sort((a,b)=>jeDrahy(a)-jeDrahy(b)).slice(0,5);
   $('#vybrano').style.display=v.length?'':'none';
   $('#mrizka-vybrano').innerHTML=v.map(karta).join('');
   const hint=$('#pas-hint'), pas=$('#mrizka-vybrano');

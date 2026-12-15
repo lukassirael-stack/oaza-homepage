@@ -254,11 +254,9 @@ function render(p){
       ${pozn?`<div class="jeden">${pozn}</div>`:''}
       ${prodano?'<div id="dotazMisto"></div>':''}
       ${p.digitalni?'':'<div class="jeden dodani">Odesíláme do 3 pracovních dnů · Zásilkovna od 89 Kč · kartou, Apple Pay, Google Pay nebo QR platbou</div>'}
-      ${p.digitalni?'':'<div class="jeden" data-doprava-zdarma style="display:none"></div>'}
     </div>
   </div>`;
   window.FOTKY=fotky; window.PROD=p;
-  if(window.Kosik&&Kosik.obnovDopravu) Kosik.obnovDopravu();
   const btn=document.getElementById('doKosiku');
   if(dostupny){
     function syncBtn(){ if(window.Kosik && Kosik.obsahuje(p.slug)){btn.textContent='✓ V košíku — zobrazit';} else {btn.textContent=cta;} }
@@ -275,7 +273,7 @@ function render(p){
     b.classList.toggle('akt',b.dataset.m===MENA);
     b.onclick=()=>{MENA=b.dataset.m;localStorage.setItem('oaza_mena',MENA);
       document.querySelectorAll('#mena-prep button').forEach(x=>x.classList.toggle('akt',x.dataset.m===MENA));
-      $('#cenaText').textContent=cenaFmt(window.PROD); if(window.Kosik&&Kosik.obnovDopravu) Kosik.obnovDopravu();};
+      $('#cenaText').textContent=cenaFmt(window.PROD);};
   });
 }
 // Dotaz na prodaný kus — formulář přímo na stránce, odchází přes /api/objednavka?akce=sluzba (api/_sluzba.js).

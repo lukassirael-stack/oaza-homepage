@@ -514,6 +514,14 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
       "priceCurrency": "CZK",
       "url": "https://oaza-adamanthea.cz/pobyt-ve-svetle",
       "availability": "https://schema.org/InStock",
+      "name": "Silvestrovská noc (31. 12.)",
+      "price": 2500
+    },
+    {
+      "@type": "Offer",
+      "priceCurrency": "CZK",
+      "url": "https://oaza-adamanthea.cz/pobyt-ve-svetle",
+      "availability": "https://schema.org/InStock",
       "name": "Víkend pátek–neděle (2 noci)",
       "price": 4000
     },
@@ -691,6 +699,7 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
       <div class="cenik-grid">
         <div class="cenik-row"><span class="cenik-label">Neděle až čtvrtek</span><span class="cenik-price">1 700 Kč / 70 € za noc</span></div>
         <div class="cenik-row"><span class="cenik-label">Pátek a sobota</span><span class="cenik-price">2 000 Kč / 80 € za noc</span></div>
+        <div class="cenik-row"><span class="cenik-label">Silvestr (noc z 31. 12. na 1. 1.)</span><span class="cenik-price">2 500 Kč / 100 € za noc</span></div>
         <div class="cenik-row"><span class="cenik-label">Víkend (pátek–neděle, 2 noci)</span><span class="cenik-price">4 000 Kč / 160 €</span></div>
         <div class="cenik-row"><span class="cenik-label">Týdenní pobyt</span><span class="cenik-price"><s style="opacity:.55;font-weight:400">12 500 Kč</s>&nbsp; 10 800 Kč / 432 €</span></div>
         <div class="cenik-row"><span class="cenik-label">Měsíční pobyt</span><span class="cenik-price">24 000 Kč / 960 €</span></div>
@@ -1122,9 +1131,21 @@ function isBooked(d){
 }
 
 
-function nightPrice(d){
+function basePrice(d){
   const day = d.getDay();
   return (day===5||day===6) ? 2000 : 1700;
+}
+// Silvestrovská noc (31. 12. → 1. 1.) má vlastní cenu; stejnou hodnotu počítá i server (pobyt_rezervace_vytvor).
+const SILVESTR_PRICE = 2500;
+function isSilvestr(d){ return d.getMonth()===11 && d.getDate()===31; }
+function nightPrice(d){
+  return isSilvestr(d) ? SILVESTR_PRICE : basePrice(d);
+}
+// Týdenní pobyt: zvýhodněná cena, silvestrovská noc k ní přičte svůj rozdíl.
+function weekPrice(from){
+  let t=10800, d=new Date(from);
+  for(let i=0;i<7;i++){ if(isSilvestr(d)) t+=SILVESTR_PRICE-basePrice(d); d.setDate(d.getDate()+1); }
+  return t;
 }
 
 
@@ -1236,7 +1257,7 @@ function calcPrice(){
   let total=0, nights=0;
   let d=new Date(checkIn);
   while(d<checkOut){ total+=nightPrice(d); nights++; d.setDate(d.getDate()+1); }
-  if(nights===7) total = 10800;
+  if(nights===7) total = weekPrice(checkIn);
   const adults=parseInt(document.getElementById('adults').value)||1;
   if(adults===2) total+=500*nights;
   Object.values(selectedServices).forEach(p=>total+=p);
@@ -1316,7 +1337,7 @@ async function submitForm(){
   let total=0, nights=0;
   let d=new Date(checkIn);
   while(d<checkOut){ total+=nightPrice(d); nights++; d.setDate(d.getDate()+1); }
-  if(nights===7) total = 10800;
+  if(nights===7) total = weekPrice(checkIn);
   const adults=parseInt(document.getElementById('adults').value)||1;
   const children=document.getElementById('children').value;
   if(adults===2) total+=500*nights;

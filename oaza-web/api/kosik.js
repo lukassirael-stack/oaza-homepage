@@ -32,6 +32,46 @@
   };
   window.Kosik = Kosik;
 
+  // ---------- Doprava zdarma: práh ze serveru (Nastavení v adminu), ukazatel v košíku ----------
+  let DOPRAVA = null;
+  try { const c = JSON.parse(sessionStorage.getItem('oaza_doprava') || 'null'); if (c && Date.now() - c.t < 600000) DOPRAVA = c.d; } catch (e) {}
+  function nactiDopravu() {
+    if (DOPRAVA) { oznam(); return; }
+    fetch('/api/objednavka').then(r => r.json()).then(j => {
+      if (!j || !j.doprava) return;
+      DOPRAVA = j.doprava;
+      try { sessionStorage.setItem('oaza_doprava', JSON.stringify({ t: Date.now(), d: DOPRAVA })); } catch (e) {}
+      oznam();
+    }).catch(() => {});
+  }
+  function oznam() { render(); popisky(); }
+  const castka = (v, m) => v.toLocaleString('cs-CZ') + (m === 'eur' ? ' €' : ' Kč');
+  // stav vůči prahu: null = doprava zdarma není nastavená nebo se košíku netýká
+  Kosik.zdarma = function (m) {
+    const mn = m || mena(); const prah = DOPRAVA ? (DOPRAVA['zdarma_od_' + mn] || 0) : 0;
+    if (!prah) return null;
+    const p = nacti(); if (p.length && p.every(x => x.digitalni)) return null;
+    const mam = Kosik.celkem(mn);
+    return { prah, mam, zbyva: Math.max(0, prah - mam), splneno: mam >= prah, podil: Math.min(100, Math.round(mam / prah * 100)), mena: mn };
+  };
+  Kosik.zdarmaHtml = function (m) {
+    const z = Kosik.zdarma(m); if (!z) return '';
+    const text = z.splneno
+      ? '✦ Máš dopravu zdarma'
+      : 'Do dopravy zdarma ti zbývá <b>' + castka(z.zbyva, z.mena) + '</b>';
+    return '<div class="kosik-zdarma' + (z.splneno ? ' ok' : '') + '"><div class="t">' + text + '</div>'
+      + '<div class="pruh"><i style="width:' + z.podil + '%"></i></div></div>';
+  };
+  // krátká věta „Doprava zdarma od …“ do prvků s atributem data-doprava-zdarma
+  function popisky() {
+    const mn = mena(); const prah = DOPRAVA ? (DOPRAVA['zdarma_od_' + mn] || 0) : 0;
+    document.querySelectorAll('[data-doprava-zdarma]').forEach(el => {
+      el.textContent = prah ? '✦ Doprava zdarma od ' + castka(prah, mn) : '';
+      el.style.display = prah ? '' : 'none';
+    });
+  }
+  Kosik.obnovDopravu = oznam;
+
   // ---------- UI ----------
   const css = `
   .kosik-btn{position:fixed;top:16px;right:16px;z-index:9000;width:46px;height:46px;border-radius:50%;
@@ -64,6 +104,13 @@
     font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;padding:14px;border-radius:6px;border:none;cursor:pointer}
   .kosik-k-pokladne:hover{background:#33486A}
   .kosik-pozn{text-align:center;font-style:italic;color:#7A715F;font-size:.82rem;margin-top:10px}
+  .kosik-zdarma{margin:0 0 14px;padding:12px 14px;border:1px solid #E2D6BC;border-radius:10px;background:#FBF7EE;
+    font-size:.98rem;text-align:center;color:#1B2A41}
+  .kosik-zdarma b{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#8A6A2A}
+  .kosik-zdarma .pruh{height:6px;border-radius:6px;background:#ECE4D3;margin-top:9px;overflow:hidden}
+  .kosik-zdarma .pruh i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#D8B56A,#B8924A);transition:width .4s ease}
+  .kosik-zdarma.ok{border-color:#B8924A;background:#F7EFD9}
+  .kosik-zdarma.ok .t{font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:#8A6A2A}
   @media(max-width:560px){.kosik-btn{top:12px;right:12px;width:42px;height:42px}}
   `;
 
@@ -87,6 +134,7 @@
     document.body.appendChild(ov); document.body.appendChild(panel);
     panel.querySelector('.kosik-zavri').onclick = zavri;
     render();
+    nactiDopravu();
   }
 
   function render() {
@@ -107,7 +155,7 @@
     </div>`).join('');
     const m = mena();
     const soucet = m === 'eur' ? Kosik.celkem('eur').toLocaleString('cs-CZ') + ' €' : Kosik.celkem('czk').toLocaleString('cs-CZ') + ' Kč';
-    pata.innerHTML = `<div class="kosik-soucet"><span>Mezisoučet</span><b>${soucet}</b></div>
+    pata.innerHTML = `${Kosik.zdarmaHtml(m)}<div class="kosik-soucet"><span>Mezisoučet</span><b>${soucet}</b></div>
       <a class="kosik-k-pokladne" href="/pokladna">K pokladně</a>
       <div class="kosik-pozn">Dopravu zvolíš v dalším kroku.</div>`;
   }

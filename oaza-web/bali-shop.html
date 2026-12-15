@@ -87,6 +87,7 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231B2A41' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center}
   .razeni select:focus{outline:none;border-color:var(--zlata)}
+  .doprava-zdarma-pozn{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#8A6A2A;white-space:nowrap}
   .mena-prep{display:inline-flex;border:1px solid var(--linka);border-radius:30px;overflow:hidden}
   .mena-prep button{border:none;background:transparent;padding:8px 14px;cursor:pointer;font-family:'Cinzel',serif;
     font-size:.78rem;letter-spacing:.06em;color:var(--namornicka2)}
@@ -366,6 +367,7 @@
       <input id="hledat" type="search" placeholder="Hledat v obchodě…">
     </div>
     <a class="poukaz-tlac" href="/darkovy-poukaz">✦ Dárkový poukaz <small>hodnotu i věnování zvolíš ty</small></a>
+    <span class="doprava-zdarma-pozn" data-doprava-zdarma style="display:none"></span>
     <div class="razeni">
       <div class="mena-prep" id="mena-prep">
         <button data-m="czk" class="akt">Kč</button><button data-m="eur">€</button>
@@ -611,7 +613,7 @@ function syncMena(){
 document.querySelectorAll('#mena-prep button').forEach(b=>b.onclick=()=>{
   MENA=b.dataset.m; localStorage.setItem('oaza_mena',MENA);
   // přepočítat zadané meze ceny mezi měnami, ať filtr sedí
-  syncMena(); render();
+  syncMena(); render(); if(window.Kosik&&Kosik.obnovDopravu) Kosik.obnovDopravu();
 });
 $('#hledat').addEventListener('input',e=>{STAV.q=e.target.value;render();});
 $('#razeni').addEventListener('change',e=>{STAV.sort=e.target.value;render();});

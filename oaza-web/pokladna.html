@@ -58,6 +58,12 @@
   .volba.akt{border-color:var(--zlata);background:#fff;box-shadow:0 0 0 1px var(--zlata) inset}
   .volba .nadpis{font-family:'Cinzel',serif;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
   .volba .pod{color:var(--tlumeny);font-size:.9rem;font-style:italic}
+  .zdarma-pruh{margin:10px 0 6px;padding:11px 14px;border:1px solid var(--linka);border-radius:10px;text-align:center;font-size:.98rem}
+  .zdarma-pruh .pruh{height:6px;border-radius:6px;background:rgba(184,146,74,.2);margin-top:8px;overflow:hidden}
+  .zdarma-pruh .pruh i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#D8B56A,#B8924A);transition:width .4s ease}
+  .zdarma-pruh a{color:#8A6A2A;text-decoration:underline;text-underline-offset:3px}
+  .zdarma-pruh.ok{border-color:#B8924A}
+  .zdarma-pruh.ok .t{font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
   .pozn-doprava{color:var(--tlumeny);font-size:.9rem;font-style:italic;margin-top:8px}
   .btn-vybrat{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--zlata);background:#fff;color:var(--namornicka2);border-radius:10px;padding:11px 16px;cursor:pointer;font-family:'Cinzel',serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;transition:.15s}
   .btn-vybrat:hover{background:var(--zlata);color:#fff}
@@ -192,6 +198,14 @@ async function overitKod(){
 }
 
 
+// ukazatel „do dopravy zdarma zbývá…“ v souhrnu (práh z Nastavení v adminu)
+function zdarmaPruh(){
+  const prah = SHIP ? (SHIP['zdarma_od_'+MENA]||0) : 0;
+  if(!prah || vseDigital()) return '';
+  const mam=zbozi(), ok=mam>=prah, podil=Math.min(100,Math.round(mam/prah*100));
+  const t = ok ? '✦ Máš dopravu zdarma' : `Do dopravy zdarma ti zbývá <b>${fmt(prah-mam)}</b> · <a href="/bali-shop">přidat do košíku</a>`;
+  return `<div class="zdarma-pruh${ok?' ok':''}"><div class="t">${t}</div><div class="pruh"><i style="width:${podil}%"></i></div></div>`;
+}
 function dopravaCena(){
   if(vseDigital() || !STAV.doprava || STAV.doprava==='mezi_nami' || !SHIP) return 0;
   let c = STAV.doprava==='vydejni_misto' ? SHIP['box_'+MENA] : SHIP['adresa_'+MENA];
@@ -382,6 +396,7 @@ function renderSouhrn(){
     else if(STAV.doprava==='mezi_nami') text='platíš v aplikaci';
     else text = (dc===0?'zdarma':fmt(dc));
     dopravaHtml += `<div class="radek"><span>Doprava</span><span>${text}</span></div>`;
+    dopravaHtml += zdarmaPruh();
   }
   $('#souhrn-doprava').innerHTML=dopravaHtml;
   const sc=slevaCastka();

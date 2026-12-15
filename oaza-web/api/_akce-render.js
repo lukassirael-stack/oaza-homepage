@@ -76,6 +76,12 @@ export function eventLd(a) {
       ? { '@type': 'Person', name: String(a.host).trim() }
       : { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB }
   };
+  const poradatel = String(a.poradatel || '').trim();
+  if (poradatel && !String(a.prihlaska_url || '').trim() && String(a.poradatel_email || a.poradatel_telefon || '').trim()) {
+    ld.organizer = { '@type': 'Person', name: poradatel };
+    if (String(a.poradatel_email || '').trim()) ld.organizer.email = String(a.poradatel_email).trim();
+    if (String(a.poradatel_telefon || '').trim()) ld.organizer.telephone = String(a.poradatel_telefon).trim();
+  }
   if (a.datum_od) ld.startDate = a.datum_od;
   if (a.datum_konec) ld.endDate = a.datum_konec;
   if (jeOnline) {
@@ -118,6 +124,11 @@ export function akceHtml(a, vsechny) {
   const datum = datumText(a);
   const cena = cenaText(a);
   const host = String(a.host || '').trim();
+  // přihlášení u pořadatele: Oáza přijíždí jinam, zájemci se hlásí pořadateli e-mailem nebo telefonem
+  const porEmail = String(a.poradatel_email || '').trim(), porTel = String(a.poradatel_telefon || '').trim();
+  const uPoradatele = !String(a.prihlaska_url || '').trim() && !!(porEmail || porTel);
+  const poradatel = uPoradatele ? String(a.poradatel || '').trim() : '';
+  const porKontakt = [porEmail ? `<a href="mailto:${esc(porEmail)}">${esc(porEmail)}</a>` : '', porTel ? `<a href="tel:${esc(porTel.replace(/[^\d+]/g, ''))}">${esc(porTel)}</a>` : ''].filter(Boolean).join(' · ');
   const popisCisty = String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
   const desc = rez((popisCisty || `${a.nazev}${datum ? ' — ' + datum : ''}. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.`), 155);
   const titulek = `${a.nazev || 'Akce'}${datum ? ' — ' + datum : ''} | Oáza Adamanthea`;
@@ -164,6 +175,8 @@ export function akceHtml(a, vsechny) {
   ${datum ? `<p><strong>Termín:</strong> ${esc(datum)}</p>` : ''}
   <p><strong>Místo:</strong> ${esc(a.misto || 'Oáza Adamanthea, Halenkovice 400, 763 63 Halenkovice')}</p>
   ${host ? `<p><strong>Hostuje:</strong> ${esc(host)}</p>` : ''}
+  ${poradatel ? `<p><strong>Pořádá:</strong> ${esc(poradatel)}</p>` : ''}
+  ${uPoradatele ? `<p><strong>Přihlášení u pořadatele:</strong> ${porKontakt}</p>` : ''}
   ${cena ? `<p><strong>Cena:</strong> ${esc(cena)}</p>` : ''}
   ${a.obrazek_url ? `<img src="${esc(a.obrazek_url)}" alt="${esc(a.nazev || 'Akce')}">` : ''}
   ${mdNaHtml(a.popis || '')}
@@ -185,7 +198,7 @@ export async function akceRender(req, res) {
   const slug = String(req.query.akce || '');
   try {
     // stejný výběr jako /api/akce-list: publikované akce, které ještě neproběhly
-    const cols = 'id,slug,nazev,popis,datum_text,datum_od,datum_konec,misto,obrazek_url,platba_typ,cena_czk,cena_eur,stav,poradi,vytvoreno,serie,host';
+    const cols = 'id,slug,nazev,popis,datum_text,datum_od,datum_konec,misto,obrazek_url,platba_typ,cena_czk,cena_eur,stav,poradi,vytvoreno,serie,host,prihlaska_url,poradatel,poradatel_email,poradatel_telefon';
     const dnes = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Prague' });
     const r = await fetch(`${URL}/rest/v1/akce?aktivni=eq.true&or=(datum_konec.gte.${dnes},and(datum_konec.is.null,datum_od.gte.${dnes}),and(datum_konec.is.null,datum_od.is.null))&select=${cols}&order=poradi.asc,datum_od.asc`,
       { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });

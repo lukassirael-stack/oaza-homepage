@@ -89,6 +89,11 @@ nav .btn:hover{background:#9c585a;color:#fdfaf5}
   background:var(--gold);color:#fff;padding:14px 30px;border-radius:30px;border:1px solid var(--gold);
   transition:background .2s;cursor:pointer}
 .cta:hover{background:var(--gold-deep)}
+/* přihlášení u pořadatele: tlačítka Napsat e-mail / Zavolat */
+.cta-rada{display:flex;flex-wrap:wrap;gap:10px}
+.cta.svetle{background:transparent;color:var(--gold-deep)}
+.cta.svetle:hover{background:var(--gold);color:#fff}
+.poradatel-kontakt{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--muted);margin-top:12px}
 
 
 /* POPIS */
@@ -223,6 +228,28 @@ function esc(s){
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function fmt(x){ return Number(x).toLocaleString('cs-CZ'); }
+/* Přihlášení u pořadatele: Oáza přijíždí na akci jinam a zájemci se hlásí přímo pořadateli e-mailem nebo telefonem. */
+function uPoradatele(a){ return !a.prihlaska_url && !!String(a.poradatel_email||a.poradatel_telefon||'').trim(); }
+function poradatelTlacitka(a){
+  const e=String(a.poradatel_email||'').trim(), t=String(a.poradatel_telefon||'').trim();
+  const d=datumText(a);
+  const predmet='Přihláška – '+(a.nazev||'akce')+(d?' ('+d+')':'');
+  return '<div class="cta-rada">'+
+      (e?'<a class="cta" href="mailto:'+esc(e)+'?subject='+encodeURIComponent(predmet)+'">Napsat e-mail</a>':'')+
+      (t?'<a class="cta'+(e?' svetle':'')+'" href="tel:'+esc(t.replace(/[^\d+]/g,''))+'">Zavolat</a>':'')+
+    '</div>'+
+    '<div class="poradatel-kontakt">'+[e,t].filter(Boolean).map(esc).join(' · ')+'</div>';
+}
+function poradatelBlok(a){
+  const e=String(a.poradatel_email||'').trim(), t=String(a.poradatel_telefon||'').trim();
+  const jak=e&&t?'e-mailem nebo telefonem':(e?'e-mailem':'telefonem');
+  return '<section class="prihlaseni" id="prihlaseni">'+
+    '<h2>Přihlášení u pořadatele</h2>'+
+    '<p class="sub">'+(String(a.poradatel||'').trim()?'Akci pořádá '+esc(String(a.poradatel).trim())+'. ':'')+
+      'Místo si zamluvíte přímo u pořadatele '+jak+'. Oáza Adamanthea na akci přijíždí jako host.</p>'+
+    poradatelTlacitka(a)+
+  '</section>';
+}
 function cenaText(a){
   if(a.platba_typ==='zdarma') return 'Vstup zdarma';
   if(a.platba_typ==='dobrovolny') return 'Dobrovolný příspěvek';
@@ -383,6 +410,8 @@ function vykresli(a){
     akcni='<div class="stavbox">Akce je aktuálně obsazená. Sledujte nás — místa se někdy uvolní.</div>';
   }else if(a.prihlaska_url){
     akcni='<a class="cta" href="'+esc(a.prihlaska_url)+'" target="_blank" rel="noopener">Přihlásit se</a>';
+  }else if(uPoradatele(a)){
+    akcni=poradatelTlacitka(a);
   }else{
     akcni='<a class="cta" href="#prihlaseni" onclick="document.getElementById(\'prihlaseni\').scrollIntoView({behavior:\'smooth\'});return false;">Přihlásit se</a>';
   }
@@ -392,7 +421,7 @@ function vykresli(a){
     '<article class="detail">'+
       '<div class="poster">'+img+badge+'</div>'+
       '<div class="info">'+
-        '<div class="eyebrow">'+(a.host?'Hostuje · '+esc(a.host):'Oáza Adamanthea')+'</div>'+
+        '<div class="eyebrow">'+(a.host?'Hostuje · '+esc(a.host):(uPoradatele(a)&&String(a.poradatel||'').trim()?'Pořádá · '+esc(String(a.poradatel).trim()):'Oáza Adamanthea'))+'</div>'+
         '<h1>'+esc(a.nazev||'')+'</h1>'+
         '<div class="meta">'+
           (datum?'<span>📅 '+esc(datum)+'</span>':'')+
@@ -406,9 +435,9 @@ function vykresli(a){
     (a.popis?'<section class="popis">'+mdNaHtml(a.popis)+'</section>':'');
 
 
-  /* interní formulář jen když akce běží a nemá externí přihlášku */
+  /* interní formulář jen když akce běží a nemá externí přihlášku; u akce s pořadatelem jeho kontakt */
   if(a.stav!=='zrusena' && a.stav!=='obsazena' && !a.prihlaska_url){
-    html+=sestavFormular(a);
+    html+=uPoradatele(a)?poradatelBlok(a):sestavFormular(a);
   }
 
 
@@ -628,6 +657,11 @@ function vlozJsonLd(a){
         ? {'@type':'Person',name:String(a.host).trim()}
         : {'@type':'Organization',name:'Oáza Adamanthea',url:'https://oaza-adamanthea.cz'}
     };
+    if(uPoradatele(a) && String(a.poradatel||'').trim()){
+      ld.organizer={'@type':'Person',name:String(a.poradatel).trim()};
+      if(String(a.poradatel_email||'').trim()) ld.organizer.email=String(a.poradatel_email).trim();
+      if(String(a.poradatel_telefon||'').trim()) ld.organizer.telephone=String(a.poradatel_telefon).trim();
+    }
     if(a.datum_od) ld.startDate=a.datum_od;
     const konec=a.datum_konec||a.datum_do;
     if(konec) ld.endDate=konec;

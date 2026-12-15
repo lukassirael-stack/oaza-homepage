@@ -173,6 +173,12 @@ function eventLd(a){
       ? { '@type': 'Person', name: String(a.host).trim() }
       : { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB }
   };
+  const poradatel = String(a.poradatel || '').trim();
+  if(poradatel && !String(a.prihlaska_url || '').trim() && String(a.poradatel_email || a.poradatel_telefon || '').trim()){
+    ld.organizer = { '@type': 'Person', name: poradatel };
+    if(String(a.poradatel_email || '').trim()) ld.organizer.email = String(a.poradatel_email).trim();
+    if(String(a.poradatel_telefon || '').trim()) ld.organizer.telephone = String(a.poradatel_telefon).trim();
+  }
   if(a.datum_od)    ld.startDate = a.datum_od;
   if(a.datum_konec) ld.endDate   = a.datum_konec;
   if(jeOnline){

@@ -381,6 +381,7 @@ function vykresli(){
         <div class="thumb">${img}${badge}</div>
         <div class="body">
           ${a.host?`<div class="host">Hostuje <b>${a.host}</b></div>`:''}
+          ${!a.host&&!a.prihlaska_url&&a.poradatel&&(a.poradatel_email||a.poradatel_telefon)?`<div class="host">Pořádá <b>${String(a.poradatel).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</b></div>`:''}
           <h3>${a.nazev||''}</h3>
           <div class="meta">
             ${a.datum_text?`<span>📅 ${a.datum_text}</span>`:''}

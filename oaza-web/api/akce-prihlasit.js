@@ -70,6 +70,9 @@ module.exports = async (req, res) => {
 
     if (akce.stav === 'zrusena') return res.status(409).json({ error: 'Tato akce byla zrušena.' });
     if (akce.stav === 'obsazena') return res.status(409).json({ error: 'Tato akce je obsazená.' });
+    // akce s pořadatelem jinde: přihlášky vede on (e-mail / telefon na stránce akce)
+    if (!String(akce.prihlaska_url || '').trim() && String(akce.poradatel_email || akce.poradatel_telefon || '').trim())
+      return res.status(409).json({ error: 'Na tuto akci se přihlásíte přímo u pořadatele — kontakt najdete na stránce akce.' });
     if (akce.dalkove_udaje && String(poznamka || '').trim().length < 10) return res.status(400).json({ error: 'Vyplňte prosím jméno, datum narození a místo, kde budete během meditace.' });
 
     // --- kapacita ---

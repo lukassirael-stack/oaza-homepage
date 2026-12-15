@@ -17,7 +17,7 @@ const { supaRest } = require('./_lib');
 
 // ── Pobyt ve světle ───────────────────────────────────────────────
 // Rezervaci zapisuje jen server: databázová funkce pobyt_rezervace_vytvor si sama
-// spočítá cenu podle ceníku, ověří termín (volno, aspoň 2 noci), hlídá limit pokusů
+// spočítá cenu podle ceníku, ověří termín (volno, aspoň 2 noci; silvestrovská noc 31. 12. i samostatně), hlídá limit pokusů
 // a zapíše do Airtable (klíč je ve Vaultu Supabase). Když je Airtable na limitu,
 // rezervace počká v bufferu a přehraje se sama. Potvrzení s QR platbou posílá server.
 const crypto = require('crypto');

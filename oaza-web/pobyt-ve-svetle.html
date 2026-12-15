@@ -705,7 +705,7 @@ footer .drobne{margin-top:30px;font-style:italic;font-size:16px;color:#80878e}
         <div class="cenik-row"><span class="cenik-label">Měsíční pobyt</span><span class="cenik-price">24 000 Kč / 960 €</span></div>
         <div class="cenik-row"><span class="cenik-label">Měsíční pobyt (listopad–březen)</span><span class="cenik-price"><s style="opacity:.55;font-weight:400">24 000 Kč</s>&nbsp; 13 500 Kč / 540 €</span></div>
         <div class="cenik-row"><span class="cenik-label">Druhá osoba</span><span class="cenik-price">+ 500 Kč / 20 € za noc</span></div>
-        <div style="font-size:12px;color:#9a8060;font-style:italic;text-align:center;padding-top:6px">🌙 Ceny jsou za noc · minimální pobyt jsou 2 noci (1 noc nelze rezervovat).</div>
+        <div style="font-size:12px;color:#9a8060;font-style:italic;text-align:center;padding-top:6px">🌙 Ceny jsou za noc · pobyt rezervujeme od 2 nocí · silvestrovskou noc 31. 12. i samostatně.</div>
       </div>
     </div>
 
@@ -1141,6 +1141,8 @@ function isSilvestr(d){ return d.getMonth()===11 && d.getDate()===31; }
 function nightPrice(d){
   return isSilvestr(d) ? SILVESTR_PRICE : basePrice(d);
 }
+// Nejkratší pobyt: 2 noci; s příjezdem 31. 12. lze rezervovat i samotnou silvestrovskou noc (stejně to ověřuje server).
+function minNights(ci){ return (ci && isSilvestr(ci)) ? 1 : 2; }
 // Týdenní pobyt: zvýhodněná cena, silvestrovská noc k ní přičte svůj rozdíl.
 function weekPrice(from){
   let t=10800, d=new Date(from);
@@ -1154,7 +1156,7 @@ function isValidCheckout(date){
   if(!checkIn || checkOut) return false;
   if(date <= checkIn) return false;
   const nights = Math.round((date - checkIn)/86400000);
-  if(nights < 2) return false;
+  if(nights < minNights(checkIn)) return false;
   let cur = new Date(checkIn);
   while(cur < date){
     if(isBooked(cur)) return false;
@@ -1238,7 +1240,7 @@ function selectDay(ds){
     else if(date<checkIn){ checkIn=date; checkOut=null; }      // dřívější den = nový příjezd
     else {
       const diff=(date-checkIn)/(1000*60*60*24);
-      if(diff<2){ alert('Minimální délka pobytu jsou 2 noci.'); return; }
+      if(diff<minNights(checkIn)){ alert('Minimální délka pobytu jsou 2 noci.'); return; }
       // Pojistka: mezi prijezdem a odjezdem nesmi byt zadna obsazena noc
       let cur=new Date(checkIn);
       while(cur<date){
@@ -1286,7 +1288,7 @@ function updateSummary(total, nights, vs){
   document.getElementById('s-name').textContent = name||'—';
   document.getElementById('s-checkin').textContent = checkIn?dateLabel(checkIn):'—';
   document.getElementById('s-checkout').textContent = checkOut?dateLabel(checkOut):'—';
-  document.getElementById('s-nights').textContent = nights?nights+' nocí':'—';
+  document.getElementById('s-nights').textContent = nights?nights+(nights===1?' noc':nights<5?' noci':' nocí'):'—';
   document.getElementById('s-adults').textContent = document.getElementById('adults').value+' os.';
   const ch=document.getElementById('children').value;
   document.getElementById('s-children').textContent = ch==='0'?'Bez dětí':ch+' dítě (zdarma)';

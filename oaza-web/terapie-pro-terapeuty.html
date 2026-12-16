@@ -256,6 +256,10 @@
 .cislo .t{font-family:"Jost",sans-serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);margin-top:10px}
 .veta{max-width:720px;margin:0 auto;text-align:center;font-family:"Cinzel",serif;font-size:clamp(1.25rem,3.4vw,1.7rem);line-height:1.45;color:var(--ink);letter-spacing:.03em}
 .cards .card{display:flex;flex-direction:column;justify-content:center}
+.card.obsazeno{opacity:.62}
+.card.obsazeno .d{font-family:"Cinzel",serif;font-size:1.2rem}
+.card.obsazeno s{text-decoration-thickness:1px}
+.card.obsazeno .stav{margin-top:8px;font-family:"Jost",sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-deep)}
 .pruvodce-foto{display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 auto 16px;border:2px solid #fffaf0;box-shadow:0 0 0 1px var(--gold-deep),0 10px 26px rgba(156,106,22,.22)}
 .otazky{max-width:760px;margin:0 auto}
 .otazky details{border-bottom:1px solid var(--line);padding:4px 0}
@@ -598,10 +602,11 @@
       <div class="rule"></div>
     </div>
     <div class="cards">
-      <div class="card">
+      <div class="card obsazeno">
         <div class="k">Pátek</div>
-        <div class="v">18. 12.</div>
-        <div class="d" style="font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold-deep)">10:00</div>
+        <div class="v"><s>18. 12.</s></div>
+        <div class="d"><s>10:00</s></div>
+        <div class="stav">Obsazeno</div>
       </div>
       <div class="card">
         <div class="k">Pondělí</div>

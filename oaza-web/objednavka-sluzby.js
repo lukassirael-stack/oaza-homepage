@@ -111,7 +111,7 @@
       uvod: 'Full spektrum terapie · po odeslání se ti ozveme a termín potvrdíme.',
       pole: [
         // volné termíny – při změně upravit i karty „Volné termíny“ v terapie-pro-terapeuty.html
-        { n: 'Termín', typ: 'vyber', moznosti: ['Pátek 18. 12. v 10:00', 'Pondělí 21. 12. v 10:00', 'Úterý 22. 12. v 18:00', 'Jiný termín'] },
+        { n: 'Termín', typ: 'vyber', moznosti: ['Pondělí 21. 12. v 10:00', 'Úterý 22. 12. v 18:00', 'Jiný termín'] },
         { n: 'Preferovaný termín', ph: 'např. všední den dopoledne, víkend…', kdyz: { pole: 'Termín', hodnota: 'Jiný termín' } },
         forma('Osobně v Oáze', 'Online'), { n: 'Energetická výměna', typ: 'vyber', moznosti: ['Klasická platba', 'Příslib platby do budoucna', 'Barter'] },
         { n: 'Závazný termín platby', povinne: true, ph: 'do kdy platbu pošleš', kdyz: { pole: 'Energetická výměna', hodnota: 'Příslib platby do budoucna' } },

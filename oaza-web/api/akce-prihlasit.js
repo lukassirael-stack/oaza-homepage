@@ -228,6 +228,17 @@ function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInf
       <tr><td style="font-family:Arial,sans-serif;font-size:13px;color:#8a7d72;padding-top:6px;">
         Místo na akci vám rezervujeme po připsání platby. Pokud QR nejde naskenovat, zadejte údaje ručně.
       </td></tr>`;
+  } else if (platba === 'dobrovolny' && /^\s*online/i.test(String(akce.misto || ''))) {
+    // online akce za dobrovolný příspěvek: příspěvek jde převodem
+    const ud = BANKY[mena] || BANKY.czk;
+    platebniSekce = `
+      <tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Dobrovolný příspěvek</td></tr>
+      <tr><td style="font-family:Arial,sans-serif;font-size:15px;color:${TXT};line-height:1.7;">
+        Setkání je za <b>dobrovolný příspěvek</b> a jeho výši necháváme na vás. Poslat ho můžete na účet:<br>
+        Číslo účtu: <b>${ud.cislo}</b> (${ud.banka})<br>
+        IBAN: <b>${ud.iban}</b><br>
+        Zpráva pro příjemce: <b>${esc(akce.nazev)}</b>
+      </td></tr>`;
   } else if (platba === 'dobrovolny') {
     platebniSekce = `
       <tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Dobrovolný příspěvek</td></tr>
@@ -264,7 +275,7 @@ function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInf
             </td></tr>
             <tr><td style="padding:16px 0 0;font-family:Arial,sans-serif;font-size:15px;color:${TXT};line-height:1.8;">
               ${akce.datum_text ? `📅 <b>${esc(akce.datum_text)}</b><br>` : ''}
-              ${akce.misto ? `📍 ${esc(akce.misto)}<br>` : ''}
+              ${/^\s*online/i.test(String(akce.misto || '')) ? `🌐 Online — odkaz na připojení ${sPokyny ? 'najdete níže v pokynech' : 'vám pošleme e-mailem v pokynech před akcí'}<br>` : (akce.misto ? `📍 ${esc(akce.misto)}<br>` : '')}
               👤 Počet osob: <b>${prihlaska.pocet_osob}</b>
               ${prihlaska.prespani ? `<br>🌙 Přespání po akci v meditační místnosti s krystaly` : ''}
               ${String(prihlaska.poznamka || '').trim() ? `<br>💬 Poznámka: <b>${esc(String(prihlaska.poznamka).trim()).replace(/\r?\n/g, '<br>')}</b>` : ''}

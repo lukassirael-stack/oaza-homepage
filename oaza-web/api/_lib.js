@@ -79,15 +79,13 @@ async function supaUpload(pathInBucket, buffer, contentType) {
 }
 
 // --- SPAYD platební řetězec ---------------------------------------
+// Částka je volitelná: QR bez ní (dobrovolný příspěvek) nechá výši doplnit plátce v bance.
 function spayd({ mena, amount, vs, msg }) {
   const b = BANKY[mena];
-  const parts = [
-    'SPD', '1.0',
-    `ACC:${b.iban}+${b.bic}`,
-    `AM:${Number(amount).toFixed(2)}`,
-    `CC:${mena.toUpperCase()}`,
-    `X-VS:${vs}`,
-  ];
+  const parts = ['SPD', '1.0', `ACC:${b.iban}+${b.bic}`];
+  if (amount != null && amount !== '') parts.push(`AM:${Number(amount).toFixed(2)}`);
+  parts.push(`CC:${mena.toUpperCase()}`);
+  if (vs != null && vs !== '') parts.push(`X-VS:${vs}`);
   if (msg) parts.push(`MSG:${asciiClean(msg).slice(0, 60)}`);
   parts.push(`RN:${PRIJEMCE}`);
   return parts.join('*');

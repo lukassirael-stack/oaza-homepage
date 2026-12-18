@@ -480,7 +480,7 @@ function prepocitej(){
     const jP=mena==='eur'?a.prespani_cena_eur:a.prespani_cena_czk;
     const noc=(chD && chD.checked && jP!=null) ? Number(jP)*osob : 0;
     box.style.display='block';
-    box.innerHTML='<div class="souhrn-radek">Vstup: <strong>dobrovolný příspěvek na místě</strong></div>'+
+    box.innerHTML='<div class="souhrn-radek">Vstup: <strong>dobrovolný příspěvek'+(/^\s*online/i.test(String(a.misto||''))?'':' na místě')+'</strong></div>'+
       (noc?'<div class="souhrn-radek">Přespání '+osob+'× '+fmt(jP)+' '+symbol+' = <strong>'+fmt(noc)+' '+symbol+'</strong></div>':'');
     return;
   }
@@ -616,7 +616,15 @@ function ukazUspech(data, email){
   }else if(data.platba_typ==='online'){
     platba='<p class="pozn">Platební údaje vám zašleme e-mailem.</p>';
   }else if(data.platba_typ==='dobrovolny'){
-    platba='<p>Vstup je za <strong>dobrovolný příspěvek</strong>. Jeho výši necháváme na vás a předáte ho na místě.</p>'+
+    /* QR bez částky se ukáže u akcí, které ho mají v adminu zapnutý; výši doplní plátce ve své bance */
+    const qr=data.qrUrl
+      ? '<img class="qr" src="'+esc(data.qrUrl)+'" alt="QR kód pro dobrovolný příspěvek">'+
+        '<p class="pozn">Naskenujte QR v bankovní aplikaci a částku doplňte podle sebe. QR kód najdete i v e-mailu.</p>'
+      : '';
+    platba=(data.online
+      ? '<p>Setkání je za <strong>dobrovolný příspěvek</strong>. Jeho výši necháváme na vás'+(data.qrUrl?'.':' — údaje k účtu najdete v e-mailu.')+'</p>'
+      : '<p>Vstup je za <strong>dobrovolný příspěvek</strong>. Jeho výši necháváme na vás'+(data.qrUrl?' — předáte ho na místě, nebo ho pošlete převodem přes QR kód.':' a předáte ho na místě.')+'</p>')+
+      qr+
       (castkaStr?'<p>Přespání <strong>'+castkaStr+'</strong> se hradí na místě při příchodu.</p>':'');
   }else if(data.platba_typ==='na_miste'){
     platba=castkaStr?'<p>Částka <strong>'+castkaStr+'</strong> se hradí na místě při příchodu.</p>':'<p>Platba probíhá na místě.</p>';

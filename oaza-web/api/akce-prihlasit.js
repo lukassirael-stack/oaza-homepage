@@ -1,4 +1,4 @@
-// akce-prihlasit.js — přihlášení na akci + potvrzovací e-mail (+ QR u online platby)
+// akce-prihlasit.js — přihlášení na akci + potvrzovací e-mail (+ QR u online platby a u dobrovolného příspěvku)
 // POST /api/akce-prihlasit  { slug, jmeno, email, telefon?, pocet_osob?, mena?, poznamka?, souhlas }
 
 const QRCode = require('qrcode');
@@ -156,6 +156,14 @@ module.exports = async (req, res) => {
       const pngBuffer = await QRCode.toBuffer(spaydStr, { type: 'png', width: 520, margin: 2 });
       qrUrl = await supaUpload(`qr/akce-vs-${vs}.png`, pngBuffer, 'image/png');
       bankaInfo = BANKY[mena];
+    } else if (platba === 'dobrovolny' && akce.prispevek_qr) {
+      // dobrovolný příspěvek se zapnutým QR v adminu: kód bez částky, výši doplní plátce ve své bance
+      // (potíž s obrázkem nesmí zastavit přihlášku — e-mail pak odejde s údaji k účtu)
+      try {
+        const spaydStr = spayd({ mena: 'czk', vs, msg: `Prispevek ${akce.nazev}` });
+        const pngBuffer = await QRCode.toBuffer(spaydStr, { type: 'png', width: 520, margin: 2 });
+        qrUrl = await supaUpload(`qr/akce-vs-${vs}.png`, pngBuffer, 'image/png');
+      } catch (e) { console.error('prispevek_qr', e && e.message); }
     }
 
     // --- potvrzovací e-mail zákazníkovi ---
@@ -183,6 +191,7 @@ module.exports = async (req, res) => {
       prespani,
       prespani_castka,
       qrUrl,
+      online: /^\s*online/i.test(String(akce.misto || '')),
     });
   } catch (e) {
     return res.status(500).json({ error: String(e.message || e) });
@@ -190,6 +199,14 @@ module.exports = async (req, res) => {
 };
 
 // ------------------------------------------------------------------
+// QR kód pro dobrovolný příspěvek (bez částky) — řádek do potvrzovacího e-mailu
+function prispevekQr(qrUrl, popisek) {
+  return `<tr><td align="center" style="padding:20px 0 4px;">
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#8a7d72;margin-bottom:10px;">${popisek}</div>
+        <img src="${qrUrl}" width="220" height="220" alt="QR kód pro dobrovolný příspěvek" style="border:1px solid #eadcc4;border-radius:12px;">
+      </td></tr>`;
+}
+
 function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInfo, prespani_castka, sPokyny }) {
   const G = '#9a7628', GOLD = '#c9a14a', TXT = '#4a3b33', CREAM = '#fdfaf5';
   const symbol = mena === 'eur' ? '€' : 'Kč';
@@ -238,14 +255,16 @@ function buildEmail({ akce, prihlaska, castka, mena, platba, vs, qrUrl, bankaInf
         Číslo účtu: <b>${ud.cislo}</b> (${ud.banka})<br>
         IBAN: <b>${ud.iban}</b><br>
         Zpráva pro příjemce: <b>${esc(akce.nazev)}</b>
-      </td></tr>`;
+      </td></tr>
+      ${qrUrl ? prispevekQr(qrUrl, 'Nebo naskenujte QR kód v mobilní bankovní aplikaci a částku doplňte podle sebe:') : ''}`;
   } else if (platba === 'dobrovolny') {
     platebniSekce = `
       <tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Dobrovolný příspěvek</td></tr>
       <tr><td style="font-family:Arial,sans-serif;font-size:15px;color:${TXT};line-height:1.7;">
-        Vstup je za <b>dobrovolný příspěvek</b>. Jeho výši necháváme na vás a předáte ho na místě.
+        Vstup je za <b>dobrovolný příspěvek</b>. Jeho výši necháváme na vás ${qrUrl ? '— předáte ho na místě, nebo ho pošlete převodem přes QR kód.' : 'a předáte ho na místě.'}
         ${castka != null ? `<br>Přespání <b>${castkaStr}</b> se hradí na místě při příchodu.` : ''}
-      </td></tr>`;
+      </td></tr>
+      ${qrUrl ? prispevekQr(qrUrl, 'Naskenujte QR kód v mobilní bankovní aplikaci a částku doplňte podle sebe:') : ''}`;
   } else if (platba === 'na_miste') {
     platebniSekce = `
       <tr><td style="padding:24px 0 8px;font-family:Georgia,serif;font-size:18px;color:${G};">Platba</td></tr>

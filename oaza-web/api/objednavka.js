@@ -561,7 +561,10 @@ export default async function handler(req, res) {
         <p style="color:#7A715F;font-size:13px;margin-top:14px">Po přijetí platby objednávku potvrdíme${poukaz ? ' a pošleme dárkový poukaz' : (doprava === 'digital' ? ' a zašleme digitální obsah' : '')}. Jakákoli otázka? Stačí odpovědět na tento e-mail.</p>`;
 
       // ---- interní ----
+      const poPlatbe = poukaz ? 'Zákazníkovi pak sám odejde poukaz v PDF a faktura.'
+        : (vseDigital ? 'Zákazníkovi pak sama odejde faktura a odkaz ke stažení.' : 'Zákazníkovi pak sama odejde faktura a ty zabalíš a pošleš zboží.');
       const teloNas = `
+        <div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;padding:14px 16px;margin:0 0 16px;border-radius:10px;border:1px solid #d9a441;background:#fff6e0;color:#3b332b"><b>Co máš udělat:</b> počkej na platbu v bance, <b>VS ${vs}</b>, částka <b>${cena(cena_celkem)}</b>. Až dorazí, otevři <a href="https://admin.oaza-adamanthea.cz/">Admin</a> → Objednávky → #${cislo} a přepni stav na <b>Zaplaceno</b>. ${poPlatbe}</div>
         <p><b>Nová objednávka #${cislo}</b> — ${esc(jmeno)} (${esc(email)}${telefon ? ', ' + esc(telefon) : ''}), ${zeme}.</p>
         <table style="width:100%;border-collapse:collapse;margin:10px 0">${radkyPolozek}${slevaRadek}
           <tr><td style="padding:8px 0">Doprava</td><td style="padding:8px 0;text-align:right">${doprava_cena ? cena(doprava_cena) : (doprava === 'mezi_nami' ? '0 (Mezi námi)' : 'zdarma')}</td></tr>
@@ -587,7 +590,7 @@ export default async function handler(req, res) {
 
       const okZak = await send(email, `Objednávka #${cislo}: ${nazvySouhrn} — Oáza Adamanthea`, obal('Objednávka přijata', teloZak), 'oaza.adamanthea@gmail.com');
       // interní upozornění (neblokuje výsledek zákaznického mailu)
-      try { await send('oaza.adamanthea@gmail.com', `Nová objednávka #${cislo}: ${nazvySouhrn} (${cena(cena_celkem)})`, obal('Nová objednávka', teloNas), email); } catch (e) {}
+      try { await send('oaza.adamanthea@gmail.com', `⏳ ČEKÁ NA PLATBU · VS ${vs} · #${cislo}: ${nazvySouhrn} (${cena(cena_celkem)})`, obal('Nová objednávka', teloNas), email); } catch (e) {}
       return okZak;
     }
 

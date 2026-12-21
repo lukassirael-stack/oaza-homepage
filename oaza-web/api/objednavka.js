@@ -128,7 +128,7 @@ const POUKAZ_MIN_EUR = 12, POUKAZ_MAX_EUR = 1200;
 // Poukaz na službu: cenu určuje server (Kč i €, jako na stránkách služeb).
 // Stejný seznam (klíč, název, ceny) má stránka darkovy-poukaz.html — měň obojí.
 const POUKAZ_SLUZBY = {
-  'kranio':           { nazev: 'Kraniosakrální terapie & Divine Healing', cena: 1300, eur: 52 },
+  'kranio':           { nazev: 'Kraniosakrální terapie & Divine Healing', cena: 1300, eur: 52, osoby: 10, sezeni: true }, // cena za sezení, nejvýš 10
   'aura':             { nazev: 'Focení aury a diagnostika čaker', cena: 700, eur: 28 },
   'terapie':          { nazev: 'Osobní terapie v Oáze', cena: 2200, eur: 88 },
   'hojnost':          { nazev: 'Terapie hojnosti a prosperity', cena: 2200, eur: 88 },
@@ -143,7 +143,8 @@ const POUKAZ_SLUZBY = {
   'pobyt-vikend':     { nazev: 'Pobyt ve světle – víkend (2 noci)', cena: 4000, eur: 160 },
 };
 // „pro 2 osoby“, „pro 5 osob“ — jedna osoba zůstává bez dovětku (stejně jako na stránce)
-const poukazOsoby = n => n > 1 ? ` pro ${n} ${n < 5 ? 'osoby' : 'osob'}` : '';
+// terapie se počítají na sezení: „– 5 sezení“
+const poukazOsoby = (n, sezeni) => n > 1 ? (sezeni ? ` – ${n} sezení` : ` pro ${n} ${n < 5 ? 'osoby' : 'osob'}`) : '';
 const poukazText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 function poukazVstup(v, mena) {
   const eur = mena === 'EUR';
@@ -152,8 +153,8 @@ function poukazVstup(v, mena) {
     const sl = Object.prototype.hasOwnProperty.call(POUKAZ_SLUZBY, String(v.sluzba)) ? POUKAZ_SLUZBY[String(v.sluzba)] : null;
     if (!sl) return { chyba: 'Vyber prosím službu ze seznamu.' };
     const osob = sl.osoby && v.osoby != null ? Number(v.osoby) : 1;
-    if (!Number.isInteger(osob) || osob < 1 || osob > (sl.osoby || 1)) return { chyba: `Počet osob zvol od 1 do ${sl.osoby}.` };
-    castka = (eur ? sl.eur : sl.cena) * osob; sluzba = sl.nazev + poukazOsoby(osob);
+    if (!Number.isInteger(osob) || osob < 1 || osob > (sl.osoby || 1)) return { chyba: `Počet ${sl.sezeni ? 'sezení' : 'osob'} zvol od 1 do ${sl.osoby}.` };
+    castka = (eur ? sl.eur : sl.cena) * osob; sluzba = sl.nazev + poukazOsoby(osob, sl.sezeni);
   } else {
     castka = Number(v.castka);
     const min = eur ? POUKAZ_MIN_EUR : POUKAZ_MIN, max = eur ? POUKAZ_MAX_EUR : POUKAZ_MAX;

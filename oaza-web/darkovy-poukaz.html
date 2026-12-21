@@ -325,7 +325,7 @@ const ODESLAT_DNU=60, MESICU=5;
 const MEZE={ CZK:{min:300,max:30000,znak:'Kč'}, EUR:{min:12,max:1200,znak:'€'} };
 // Služby na poukaz — stejný seznam (klíč, název, ceny) má server v api/objednavka.js (POUKAZ_SLUZBY); měň obojí.
 const SLUZBY=[
-  ['kranio','Kraniosakrální terapie & Divine Healing',1300,52],
+  ['kranio','Kraniosakrální terapie & Divine Healing',1300,52,10,'sezení'], // cena za sezení; nejvýš 10 na poukazu
   ['aura','Focení aury a diagnostika čaker',700,28],
   ['terapie','Osobní terapie v Oáze',2200,88],
   ['hojnost','Terapie hojnosti a prosperity',2200,88],
@@ -365,7 +365,7 @@ const cenaSluzby=x=>STAV.mena==='EUR'?x[3]:x[2];
 // služby s cenou za osobu (x[4] = nejvyšší počet): cena se násobí a počet se píše do názvu na poukazu
 const osob=x=>x[4]?Math.min(Math.max(STAV.osoby,1),x[4]):1;
 const cenaCelkem=x=>cenaSluzby(x)*osob(x);
-const nazevSluzby=x=>{ const n=osob(x); return x[1]+(n>1?` pro ${n} ${n<5?'osoby':'osob'}`:''); };
+const nazevSluzby=x=>{ const n=osob(x); return x[1]+(n>1?(x[5]?` – ${n} ${x[5]}`:` pro ${n} ${n<5?'osoby':'osob'}`):''); };
 // částka, která se zaplatí: vlastní hodnota, nebo cena vybrané služby
 const kPlatbe=()=>STAV.typ==='sluzba' ? (sluzba()?cenaCelkem(sluzba()):0) : castka();
 
@@ -426,9 +426,9 @@ function volby(){
   const m=meze(); $('#mena-znak').textContent=m.znak; $('#castka').min=m.min; $('#castka').max=m.max;
   $('#castka-rada').textContent=`Zvol libovolnou částku od ${m.min} do ${m.max.toLocaleString('cs-CZ')} ${m.znak}.`;
   $('#ukazat-cenu').checked=STAV.cena;
-  $('#sluzby').innerHTML=sluzbyVPoradi().map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}${x[4]?' / osoba':''}</b></div>${x[4]&&x[0]===STAV.sluzba?`<div class="osoby" role="group" aria-label="Počet osob"><span>Počet osob</span><button type="button" data-o="-1" aria-label="Ubrat osobu"${osob(x)<=1?' disabled':''}>−</button><b aria-live="polite">${osob(x)}</b><button type="button" data-o="1" aria-label="Přidat osobu"${osob(x)>=x[4]?' disabled':''}>+</button><span class="celkem">${fmtKc(cenaCelkem(x))}</span></div>`:''}`).join('');
+  $('#sluzby').innerHTML=sluzbyVPoradi().map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}${x[4]?' / '+(x[5]||'osoba'):''}</b></div>${x[4]&&x[0]===STAV.sluzba?`<div class="osoby" role="group" aria-label="Počet ${x[5]||'osob'}"><span>Počet ${x[5]||'osob'}</span><button type="button" data-o="-1" aria-label="Ubrat ${x[5]||'osobu'}"${osob(x)<=1?' disabled':''}>−</button><b aria-live="polite">${osob(x)}</b><button type="button" data-o="1" aria-label="Přidat ${x[5]||'osobu'}"${osob(x)>=x[4]?' disabled':''}>+</button><span class="celkem">${fmtKc(cenaCelkem(x))}</span></div>`:''}`).join('');
   document.querySelectorAll('#sluzby .osoby button').forEach(b=>b.onclick=()=>{ STAV.osoby=osob(sluzba())+Number(b.dataset.o); volby(); nahled(); uloz(); const z=$(`#sluzby .osoby button[data-o="${b.dataset.o}"]`); if(z) z.focus(); });
-  document.querySelectorAll('#sluzby .sluzba-radek').forEach(r=>{ const zvol=()=>{ STAV.sluzba=r.dataset.s; volby(); nahled(); uloz(); chyba(''); }; r.onclick=zvol; r.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zvol(); } }; });
+  document.querySelectorAll('#sluzby .sluzba-radek').forEach(r=>{ const zvol=()=>{ if(STAV.sluzba!==r.dataset.s) STAV.osoby=1; STAV.sluzba=r.dataset.s; volby(); nahled(); uloz(); chyba(''); }; r.onclick=zvol; r.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zvol(); } }; });
 }
 function chyba(t,el){ const e=$('#chyba'); e.style.color=''; e.textContent=t||''; if(t && el){ el.focus(); el.scrollIntoView({block:'center',behavior:'smooth'}); } return false; }
 const jeEmail=s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
@@ -493,7 +493,7 @@ function lupaZavri(){ $('#lupa').classList.remove('otevreno'); $('#lupa-obsah').
   // odkaz ze stránky služby: /darkovy-poukaz?sluzba=aura otevře Poukaz na službu s předvybranou položkou (výběr jde dál měnit)
   const zUrl=new URLSearchParams(location.search), predSluzba=zUrl.get('sluzba');
   if(predSluzba && SLUZBY.some(x=>x[0]===predSluzba)){
-    STAV.typ='sluzba'; STAV.sluzba=predSluzba; PREDVYBER=predSluzba; uloz();
+    STAV.typ='sluzba'; if(STAV.sluzba!==predSluzba) STAV.osoby=1; STAV.sluzba=predSluzba; PREDVYBER=predSluzba; uloz();
     zUrl.delete('sluzba'); const zb=zUrl.toString(); history.replaceState(null,'',location.pathname+(zb?'?'+zb:'')+location.hash);
   }
   const d=dnes(), max=ymd(new Date(Date.now()+ODESLAT_DNU*86400000));

@@ -389,7 +389,8 @@ function vykresli(a){
   let can=document.querySelector('link[rel="canonical"]');
   if(!can){ can=document.createElement('link'); can.setAttribute('rel','canonical'); document.head.appendChild(can); }
   const terminy=terminySerie(a);
-  can.setAttribute('href','https://oaza-adamanthea.cz/akce/'+encodeURIComponent((terminy[0]||a).slug));
+  /* každý termín série je samostatná událost, proto má vlastní kanonickou adresu */
+  can.setAttribute('href','https://oaza-adamanthea.cz/akce/'+encodeURIComponent(a.slug));
 
 
   const st=STAVY[a.stav]||STAVY.otevrena;
@@ -646,7 +647,22 @@ function ukazUspech(data, email){
 }
 
 
-/* ---------- JSON-LD pro vyhledávače ---------- */
+/* ---------- JSON-LD pro vyhledávače ----------
+   Shodné s api/_akce-render.js (hlídá tests/akce-jsonld.test.mjs). */
+function registraceUrl(a){
+  try{
+    const u=new URL(String(a.prihlaska_url||'').trim());
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : '';
+  }catch(e){ return ''; }
+}
+/* Web pořadatele z adresy jeho registrace; sdílené služby (sítě, formuláře, vstupenky, hosting) vynecháváme. */
+const SDILENE_SLUZBY = /(^|\.)(oaza-adamanthea\.cz|facebook\.com|fb\.com|fb\.me|instagram\.com|google\.com|forms\.gle|goo\.gl|bit\.ly|linktr\.ee|youtube\.com|wa\.me|whatsapp\.com|t\.me|vercel\.app|netlify\.app|github\.io|typeform\.com|jotform\.com|tally\.so|forms\.office\.com|eventbrite\.[a-z.]+|goout\.net|smsticket\.cz|ticketportal\.cz|simpleshop\.cz|fapi\.cz|reservio\.com|reenio\.cz)$/i;
+function webPoradatele(a){
+  const reg=registraceUrl(a);
+  if(!reg) return '';
+  const u=new URL(reg);
+  return SDILENE_SLUZBY.test(u.hostname) ? '' : u.origin+'/';
+}
 function vlozJsonLd(a){
   try{
     const url='https://oaza-adamanthea.cz/akce/'+encodeURIComponent(a.slug);
@@ -669,10 +685,14 @@ function vlozJsonLd(a){
       ld.organizer={'@type':'Person',name:String(a.poradatel).trim()};
       if(String(a.poradatel_email||'').trim()) ld.organizer.email=String(a.poradatel_email).trim();
       if(String(a.poradatel_telefon||'').trim()) ld.organizer.telephone=String(a.poradatel_telefon).trim();
+    }else if(String(a.host||'').trim() && registraceUrl(a)){
+      // hostující lektor s vlastní registrací je pořadatelem; adresu webu uvádíme, jen když ji známe
+      ld.organizer={'@type':'Person',name:String(a.host).trim()};
+      const web=webPoradatele(a);
+      if(web) ld.organizer.url=web;
     }
     if(a.datum_od) ld.startDate=a.datum_od;
-    const konec=a.datum_konec||a.datum_do;
-    if(konec) ld.endDate=konec;
+    if(a.datum_konec) ld.endDate=a.datum_konec;
     // location – Google vyžaduje address; u Oázy dáme plnou adresu, jinde text, u dálkových VirtualLocation
     if(jeOnline){
       ld.location={'@type':'VirtualLocation',url:url};
@@ -683,27 +703,36 @@ function vlozJsonLd(a){
       ld.location={'@type':'Place',name:misto,address:misto};
     }
     if(a.obrazek_url) ld.image=[a.obrazek_url];
-    const popis=String(a.popis||'').replace(/[#*\[\]]/g,'').replace(/\s+/g,' ').trim().slice(0,300);
+    const popis=Array.from(String(a.popis||'').replace(/[#*\[\]\u200e\u200f]/g,'').replace(/\s+/g,' ').trim()).slice(0,300).join('').trim();
     ld.description=popis||((a.nazev||'Akce')+(a.datum_text?' – '+a.datum_text:'')+
       (jeOnline?'. Dálková akce Oázy Adamanthea.':'. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
-    // offers – zdarma = cena 0; placená akce má nabídku v každé uvedené měně (Kč i €)
+    // offers – jen to, co je v adminu: cena v každé uvedené měně (Kč i €) a stav akce
+    const DOSTUPNOST={otevrena:'https://schema.org/InStock',obsazena:'https://schema.org/SoldOut'};
     const nabidka=(cena,mena)=>{
-      const o={'@type':'Offer',url:url,price:String(cena),priceCurrency:mena,
-        availability:a.stav==='obsazena'?'https://schema.org/SoldOut':'https://schema.org/InStock'};
-      if(a.vytvoreno) o.validFrom=String(a.vytvoreno).slice(0,10);
+      const o={'@type':'Offer',url:registraceUrl(a)||url,price:Number(cena),priceCurrency:mena};
+      if(DOSTUPNOST[a.stav]) o.availability=DOSTUPNOST[a.stav];
       return o;
     };
     const nabidky=[];
-    if(a.platba_typ==='zdarma') nabidky.push(nabidka(0,'CZK'));
-    else if(a.platba_typ!=='dobrovolny') {
+    // dobrovolný příspěvek s vyplněnou kladnou částkou = povinné minimum, uvádí se jako cena
+    const maMinimum=Number(a.cena_czk)>0||Number(a.cena_eur)>0;
+    if(a.platba_typ==='zdarma' || (a.platba_typ==='dobrovolny' && !maMinimum)){
+      ld.isAccessibleForFree=true;
+      nabidky.push(nabidka(0,'CZK'));
+    }else{
       if(a.cena_czk!=null) nabidky.push(nabidka(a.cena_czk,'CZK'));
       if(a.cena_eur!=null) nabidky.push(nabidka(a.cena_eur,'EUR'));
     }
     if(nabidky.length) ld.offers = nabidky.length===1 ? nabidky[0] : nabidky;
-    const s=document.createElement('script');
-    s.type='application/ld+json';
+    // na stránce je vždy jediný blok Event
+    let s=document.getElementById('akce-event-ld');
+    if(!s){
+      s=document.createElement('script');
+      s.type='application/ld+json';
+      s.id='akce-event-ld';
+      document.head.appendChild(s);
+    }
     s.textContent=JSON.stringify(ld);
-    document.head.appendChild(s);
   }catch(e){}
 }
 

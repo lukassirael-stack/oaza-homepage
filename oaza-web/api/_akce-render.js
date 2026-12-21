@@ -58,7 +58,25 @@ function mdNaHtml(md) {
   return html;
 }
 
-// JSON-LD Event — shodné s tím, co vkládá JavaScript na stránce akce.
+// Platná adresa http(s) externí registrace; cokoli jiného vrací prázdný text.
+function registraceUrl(a) {
+  try {
+    const u = new URL(String(a.prihlaska_url || '').trim());
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : '';
+  } catch (e) { return ''; }
+}
+
+// Web pořadatele odvozený z adresy jeho registrace. Sdílené služby (sociální sítě, formuláře,
+// prodej vstupenek, hosting aplikací) patří provozovateli služby, proto u nich vrací prázdný text.
+const SDILENE_SLUZBY = /(^|\.)(oaza-adamanthea\.cz|facebook\.com|fb\.com|fb\.me|instagram\.com|google\.com|forms\.gle|goo\.gl|bit\.ly|linktr\.ee|youtube\.com|wa\.me|whatsapp\.com|t\.me|vercel\.app|netlify\.app|github\.io|typeform\.com|jotform\.com|tally\.so|forms\.office\.com|eventbrite\.[a-z.]+|goout\.net|smsticket\.cz|ticketportal\.cz|simpleshop\.cz|fapi\.cz|reservio\.com|reenio\.cz)$/i;
+function webPoradatele(a) {
+  const reg = registraceUrl(a);
+  if (!reg) return '';
+  const u = new URL(reg);
+  return SDILENE_SLUZBY.test(u.hostname) ? '' : u.origin + '/';
+}
+
+// JSON-LD Event — shodné s tím, co vkládá JavaScript na stránce akce (hlídá tests/akce-jsonld.test.mjs).
 export function eventLd(a) {
   const url = WEB + '/akce/' + encodeURIComponent(a.slug);
   const misto = String(a.misto || '').trim();
@@ -81,6 +99,11 @@ export function eventLd(a) {
     ld.organizer = { '@type': 'Person', name: poradatel };
     if (String(a.poradatel_email || '').trim()) ld.organizer.email = String(a.poradatel_email).trim();
     if (String(a.poradatel_telefon || '').trim()) ld.organizer.telephone = String(a.poradatel_telefon).trim();
+  } else if (String(a.host || '').trim() && registraceUrl(a)) {
+    // hostující lektor s vlastní registrací je pořadatelem; adresu webu uvádíme, jen když ji známe
+    ld.organizer = { '@type': 'Person', name: String(a.host).trim() };
+    const web = webPoradatele(a);
+    if (web) ld.organizer.url = web;
   }
   if (a.datum_od) ld.startDate = a.datum_od;
   if (a.datum_konec) ld.endDate = a.datum_konec;
@@ -96,15 +119,20 @@ export function eventLd(a) {
   const popis = rez(String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim(), 300);
   ld.description = popis || ((a.nazev || 'Akce') + (a.datum_text ? ' – ' + a.datum_text : '') +
     (jeOnline ? '. Dálková akce Oázy Adamanthea.' : '. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
+  // Nabídka nese jen to, co je v adminu: cenu, měnu a stav. Datum zahájení prodeje evidované není.
+  const DOSTUPNOST = { otevrena: 'https://schema.org/InStock', obsazena: 'https://schema.org/SoldOut' };
   const nabidka = (cena, mena) => {
-    const o = { '@type': 'Offer', url, price: String(cena), priceCurrency: mena,
-      availability: a.stav === 'obsazena' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' };
-    if (a.vytvoreno) o.validFrom = String(a.vytvoreno).slice(0, 10);
+    const o = { '@type': 'Offer', url: registraceUrl(a) || url, price: Number(cena), priceCurrency: mena };
+    if (DOSTUPNOST[a.stav]) o.availability = DOSTUPNOST[a.stav];
     return o;
   };
   const nabidky = [];
-  if (a.platba_typ === 'zdarma') nabidky.push(nabidka(0, 'CZK'));
-  else if (a.platba_typ !== 'dobrovolny') {
+  // dobrovolný příspěvek s vyplněnou kladnou částkou = povinné minimum, uvádí se jako cena
+  const maMinimum = Number(a.cena_czk) > 0 || Number(a.cena_eur) > 0;
+  if (a.platba_typ === 'zdarma' || (a.platba_typ === 'dobrovolny' && !maMinimum)) {
+    ld.isAccessibleForFree = true;
+    nabidky.push(nabidka(0, 'CZK'));
+  } else {
     if (a.cena_czk != null) nabidky.push(nabidka(a.cena_czk, 'CZK'));
     if (a.cena_eur != null) nabidky.push(nabidka(a.cena_eur, 'EUR'));
   }
@@ -114,12 +142,11 @@ export function eventLd(a) {
 
 export function akceHtml(a, vsechny) {
   const url = WEB + '/akce/' + encodeURIComponent(a.slug);
-  // série: kanonická adresa = nejbližší termín (stejně jako na stránce)
+  // série: každý termín je samostatná událost s vlastní kanonickou adresou (stejně jako na stránce)
   const terminy = a.serie
     ? vsechny.filter(x => x.serie === a.serie && x.stav !== 'zrusena')
         .sort((x, y) => String(x.datum_od || '9999').localeCompare(String(y.datum_od || '9999')))
     : [a];
-  const kanon = WEB + '/akce/' + encodeURIComponent((terminy[0] || a).slug);
 
   const datum = datumText(a);
   const cena = cenaText(a);
@@ -154,7 +181,7 @@ export function akceHtml(a, vsechny) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(titulek)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(kanon)}">
+<link rel="canonical" href="${esc(url)}">
 <meta property="og:title" content="${esc(a.nazev || 'Akce')} — Oáza Adamanthea">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
@@ -180,7 +207,7 @@ export function akceHtml(a, vsechny) {
   ${cena ? `<p><strong>Cena:</strong> ${esc(cena)}</p>` : ''}
   ${a.obrazek_url ? `<img src="${esc(a.obrazek_url)}" alt="${esc(a.nazev || 'Akce')}">` : ''}
   ${mdNaHtml(a.popis || '')}
-  <p><a href="${esc(url)}#prihlaseni">Přihlásit se na akci</a> · <a href="${WEB}/kontakt">Kontakt</a></p>
+  <p><a href="${esc(registraceUrl(a) || url + '#prihlaseni')}">Přihlásit se na akci</a> · <a href="${WEB}/kontakt">Kontakt</a></p>
 </article>
 ${dalsiTerminy.length ? `<section><h2>Další termíny</h2><ul>${dalsiTerminy.map(x => `<li><a href="${WEB}/akce/${encodeURIComponent(x.slug)}">${esc(datumText(x) || x.nazev)}</a></li>`).join('')}</ul></section>` : ''}
 ${dalsiAkce.length ? `<section><h2>Další akce v Oáze</h2><ul>${dalsiAkce.map(x => `<li><a href="${WEB}/akce/${encodeURIComponent(x.slug)}">${esc(x.nazev)}</a>${datumText(x) ? ' — ' + esc(datumText(x)) : ''}</li>`).join('')}</ul></section>` : ''}

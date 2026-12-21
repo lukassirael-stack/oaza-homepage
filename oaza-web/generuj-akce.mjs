@@ -94,6 +94,7 @@ function zkrat(s, n = 140){
 }
 function cenaText(a){
   if(a.platba_typ === 'zdarma') return 'Vstup zdarma';
+  if(a.platba_typ === 'dobrovolny') return 'Dobrovolný příspěvek';
   const c = [];
   if(a.cena_czk != null) c.push(fmt(a.cena_czk) + ' Kč');
   if(a.cena_eur != null) c.push(fmt(a.cena_eur) + ' €');
@@ -153,66 +154,23 @@ function kartaTitulka(a){
 }
 
 /* ------------------------------------------------------------------ */
-/*  Vyhledávače: JSON-LD Event pro /akce a adresy akcí do sitemap.xml  */
-/*  (shodné s tím, co vkládá JavaScript na stránce detailu akce)       */
+/*  Vyhledávače: JSON-LD seznam pro /akce a adresy akcí do sitemap.xml */
+/*                                                                    */
+/*  Event má každá akce právě jednou, a to na své stránce /akce/slug   */
+/*  (api/_akce-render.js a akce-detail.html). Přehled na ně odkazuje   */
+/*  přes ItemList, takže se stejná událost nehlásí ze dvou adres.      */
 /* ------------------------------------------------------------------ */
 
-function eventLd(a){
-  const url   = WEB + '/akce/' + encodeURIComponent(a.slug);
-  const misto = String(a.misto || '').trim();
-  const jeOnline = /d[aá]lkov|online|p[řr]enos/i.test(misto);
-  const jeOaza   = !misto || /halenkovice|o[aá]za/i.test(misto);
-  const ld = {
-    '@type': 'Event',
-    name: a.nazev || '',
-    url,
-    eventStatus: a.stav === 'zrusena' ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
-    eventAttendanceMode: jeOnline ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
-    organizer: { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB },
-    performer: String(a.host || '').trim()
-      ? { '@type': 'Person', name: String(a.host).trim() }
-      : { '@type': 'Organization', name: 'Oáza Adamanthea', url: WEB }
-  };
-  const poradatel = String(a.poradatel || '').trim();
-  if(poradatel && !String(a.prihlaska_url || '').trim() && String(a.poradatel_email || a.poradatel_telefon || '').trim()){
-    ld.organizer = { '@type': 'Person', name: poradatel };
-    if(String(a.poradatel_email || '').trim()) ld.organizer.email = String(a.poradatel_email).trim();
-    if(String(a.poradatel_telefon || '').trim()) ld.organizer.telephone = String(a.poradatel_telefon).trim();
-  }
-  if(a.datum_od)    ld.startDate = a.datum_od;
-  if(a.datum_konec) ld.endDate   = a.datum_konec;
-  if(jeOnline){
-    ld.location = { '@type': 'VirtualLocation', url };
-  } else if(jeOaza){
-    ld.location = { '@type': 'Place', name: 'Oáza Adamanthea',
-      address: { '@type': 'PostalAddress', streetAddress: 'Halenkovice 400', addressLocality: 'Halenkovice', postalCode: '763 63', addressRegion: 'Zlínský kraj', addressCountry: 'CZ' } };
-  } else {
-    ld.location = { '@type': 'Place', name: misto, address: misto };
-  }
-  if(a.obrazek_url) ld.image = [a.obrazek_url];
-  const popis = rez(String(a.popis || '').replace(/[#*\[\]\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(), 300);
-  ld.description = popis || ((a.nazev || 'Akce') + (a.datum_text ? ' – ' + a.datum_text : '') +
-    (jeOnline ? '. Dálková akce Oázy Adamanthea.' : '. Oáza Adamanthea, Crystal & Retreat centrum v Halenkovicích.'));
-  const nabidka = (cena, mena) => {
-    const o = { '@type': 'Offer', url, price: String(cena), priceCurrency: mena,
-      availability: a.stav === 'obsazena' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' };
-    if(a.vytvoreno) o.validFrom = String(a.vytvoreno).slice(0, 10);
-    return o;
-  };
-  const nabidky = [];
-  if(a.platba_typ === 'zdarma') nabidky.push(nabidka(0, 'CZK'));
-  else if(a.platba_typ !== 'dobrovolny'){
-    if(a.cena_czk != null) nabidky.push(nabidka(a.cena_czk, 'CZK'));
-    if(a.cena_eur != null) nabidky.push(nabidka(a.cena_eur, 'EUR'));
-  }
-  if(nabidky.length) ld.offers = nabidky.length === 1 ? nabidky[0] : nabidky;
-  return ld;
-}
-
 function jsonLdAkci(akce){
-  const platne = akce.filter(a => a.slug && a.datum_od);
+  const platne = akce.filter(a => a.slug && a.stav !== 'zrusena');
   if(!platne.length) return '';
-  const ld = { '@context': 'https://schema.org', '@graph': platne.map(eventLd) };
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'ItemList',
+    itemListElement: platne.map((a, i) => ({
+      '@type': 'ListItem', position: i + 1, name: a.nazev || 'Akce',
+      url: WEB + '/akce/' + encodeURIComponent(a.slug)
+    }))
+  };
   return '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
 }
 
@@ -296,7 +254,7 @@ const grid = akce.length
 
 html = nahradMeziZnackami(html, '<!-- AKCE:START -->', '<!-- AKCE:END -->', grid, 'akce.html');
 
-// JSON-LD Event všech vypsaných akcí do hlavičky (značky se při prvním běhu vloží samy)
+// JSON-LD seznam vypsaných akcí do hlavičky (značky se při prvním běhu vloží samy)
 if(!html.includes('<!-- AKCE-LD:START -->')){
   if(!html.includes('</head>')) throw new Error('V akce.html chybí </head> — generování zastaveno.');
   html = html.replace('</head>', '<!-- AKCE-LD:START --><!-- AKCE-LD:END -->\n</head>');

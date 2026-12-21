@@ -138,10 +138,12 @@ const POUKAZ_SLUZBY = {
   'jmeno':            { nazev: 'Harmonizace jména a příjmení', cena: 1500, eur: 60 },
   'shamballa':        { nazev: 'Shamballa zasvěcení 1. a 2. stupeň', cena: 1200, eur: 50 },
   'zahrada-pruvodce': { nazev: 'Portálová zahrada s průvodcem', cena: 2000, eur: 75 },
-  'zahrada':          { nazev: 'Vstup do Portálové zahrady', cena: 250, eur: 10 },
+  'zahrada':          { nazev: 'Vstup do Portálové zahrady', cena: 250, eur: 10, osoby: 10 }, // cena za osobu, nejvýš 10 osob
   'pobyt-noc':        { nazev: 'Pobyt ve světle – 1 noc (neděle až čtvrtek)', cena: 1700, eur: 70 },
   'pobyt-vikend':     { nazev: 'Pobyt ve světle – víkend (2 noci)', cena: 4000, eur: 160 },
 };
+// „pro 2 osoby“, „pro 5 osob“ — jedna osoba zůstává bez dovětku (stejně jako na stránce)
+const poukazOsoby = n => n > 1 ? ` pro ${n} ${n < 5 ? 'osoby' : 'osob'}` : '';
 const poukazText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 function poukazVstup(v, mena) {
   const eur = mena === 'EUR';
@@ -149,7 +151,9 @@ function poukazVstup(v, mena) {
   if (v.sluzba) {
     const sl = Object.prototype.hasOwnProperty.call(POUKAZ_SLUZBY, String(v.sluzba)) ? POUKAZ_SLUZBY[String(v.sluzba)] : null;
     if (!sl) return { chyba: 'Vyber prosím službu ze seznamu.' };
-    castka = eur ? sl.eur : sl.cena; sluzba = sl.nazev;
+    const osob = sl.osoby && v.osoby != null ? Number(v.osoby) : 1;
+    if (!Number.isInteger(osob) || osob < 1 || osob > (sl.osoby || 1)) return { chyba: `Počet osob zvol od 1 do ${sl.osoby}.` };
+    castka = (eur ? sl.eur : sl.cena) * osob; sluzba = sl.nazev + poukazOsoby(osob);
   } else {
     castka = Number(v.castka);
     const min = eur ? POUKAZ_MIN_EUR : POUKAZ_MIN, max = eur ? POUKAZ_MAX_EUR : POUKAZ_MAX;

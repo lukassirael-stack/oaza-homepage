@@ -76,6 +76,11 @@
   .sluzba-radek{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:1px solid var(--linka);background:var(--slonovina);border-radius:9px;padding:9px 13px;cursor:pointer;transition:.15s;font-size:1.02rem;line-height:1.3}
   .sluzba-radek.akt{border-color:var(--zlata);background:#fff;box-shadow:0 0 0 1px var(--zlata) inset}
   .sluzba-radek b{font-weight:500;color:var(--namornicka2);white-space:nowrap}
+  .osoby{display:flex;align-items:center;gap:10px;padding:4px 13px 8px;color:var(--namornicka2);font-size:1.02rem}
+  .osoby b{min-width:1.6em;text-align:center;font-weight:600;font-size:1.15rem}
+  .osoby button{width:40px;height:40px;border-radius:50%;border:1px solid var(--zlata);background:#fff;color:var(--namornicka);font-size:1.3rem;line-height:1;cursor:pointer}
+  .osoby button:disabled{opacity:.35;cursor:default}
+  .osoby .celkem{margin-left:auto;white-space:nowrap;font-weight:500}
   .zaskrt{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--namornicka2);font-size:1rem;cursor:pointer}
   .zaskrt input{width:17px;height:17px;accent-color:#B8924A}
   .motivy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
@@ -330,7 +335,7 @@ const SLUZBY=[
   ['jmeno','Harmonizace jména a příjmení',1500,60],
   ['shamballa','Shamballa zasvěcení 1. a 2. stupeň',1200,50],
   ['zahrada-pruvodce','Portálová zahrada s průvodcem',2000,75],
-  ['zahrada','Vstup do Portálové zahrady',250,10],
+  ['zahrada','Vstup do Portálové zahrady',250,10,10], // cena za osobu; poslední číslo = nejvýš osob na poukazu
   ['pobyt-noc','Pobyt ve světle – 1 noc (neděle až čtvrtek)',1700,70],
   ['pobyt-vikend','Pobyt ve světle – víkend (2 noci)',4000,160],
 ];
@@ -338,7 +343,7 @@ const KONCEPT='oaza_poukaz_koncept';
 // platba je vždy kartou / Apple Pay / Google Pay (Stripe) — spáruje se hned a poukaz odchází okamžitě
 // motivy poukazu (obrázek vlevo) — stejné klíče a soubory má admin (POUKAZ_MOTIVY v api/admin.js)
 const MOTIVY={ vanoce:'/img/darkovy-poukaz.jpg?v=4', krystaly:'/img/darkovy-poukaz-krystaly.jpg?v=2' };
-const STAV={ dor:'ja', platba:'karta', typ:'castka', mena:'CZK', sluzba:null, cena:false, motiv:'vanoce' };
+const STAV={ dor:'ja', platba:'karta', typ:'castka', mena:'CZK', sluzba:null, osoby:1, cena:false, motiv:'vanoce' };
 const POLE=['castka','pro','venovani','od','obd_email','obd_den','jmeno','email'];
 
 // znaky, které umí písmo v PDF (latinka, čeština, běžná interpunkce, €) — náhled ukazuje přesně to, co se vytiskne
@@ -357,8 +362,12 @@ let PREDVYBER=null;
 const sluzbyVPoradi=()=>{ if(!PREDVYBER) return SLUZBY; const sk=PREDVYBER.split('-')[0], je=x=>x[0]===PREDVYBER||x[0].split('-')[0]===sk;
   return [...SLUZBY.filter(x=>x[0]===PREDVYBER), ...SLUZBY.filter(x=>je(x)&&x[0]!==PREDVYBER), ...SLUZBY.filter(x=>!je(x))]; };
 const cenaSluzby=x=>STAV.mena==='EUR'?x[3]:x[2];
+// služby s cenou za osobu (x[4] = nejvyšší počet): cena se násobí a počet se píše do názvu na poukazu
+const osob=x=>x[4]?Math.min(Math.max(STAV.osoby,1),x[4]):1;
+const cenaCelkem=x=>cenaSluzby(x)*osob(x);
+const nazevSluzby=x=>{ const n=osob(x); return x[1]+(n>1?` pro ${n} ${n<5?'osoby':'osob'}`:''); };
 // částka, která se zaplatí: vlastní hodnota, nebo cena vybrané služby
-const kPlatbe=()=>STAV.typ==='sluzba' ? (sluzba()?cenaSluzby(sluzba()):0) : castka();
+const kPlatbe=()=>STAV.typ==='sluzba' ? (sluzba()?cenaCelkem(sluzba()):0) : castka();
 
 function nahled(){
   const c=castka(), sl=STAV.typ==='sluzba', x=sluzba(), pt=$('#poukaz').clientWidth/841.89;
@@ -369,10 +378,10 @@ function nahled(){
   $('#pk-veta1').textContent = sl ? 'Termín si domluv předem, rádi ti vyjdeme vstříc.' : 'Vyber si terapii, pobyt, akci nebo poklad z Bali Shopu.';
   let vrch=222;
   if(sl){
-    const n=$('#pk-sl-nazev'); n.textContent = x ? x[1] : 'vyber službu';
+    const n=$('#pk-sl-nazev'); n.textContent = x ? nazevSluzby(x) : 'vyber službu';
     // název služby: největší písmo, se kterým se vejde na jeden řádek, případně na dva (stejně jako v PDF)
     for(let S=34; S>=18; S--){ n.style.setProperty('--ss',S); const radku=Math.round(n.offsetHeight/(S*1.12*pt)); if(radku<=1 || (radku===2 && S<=27)) break; }
-    const uk=STAV.cena && x; $('#pk-sl-cena').textContent = uk ? 'v hodnotě '+fmtKc(cenaSluzby(x)) : ''; $('#pk-sl-cena').classList.toggle('skryte',!uk);
+    const uk=STAV.cena && x; $('#pk-sl-cena').textContent = uk ? 'v hodnotě '+fmtKc(cenaCelkem(x)) : ''; $('#pk-sl-cena').classList.toggle('skryte',!uk);
     vrch=166+$('#pk-sl').offsetHeight/pt+14;
   }
   // výchozí poloha (pro měření); u služby se po rozvržení textů ještě dorovná — viz konec funkce
@@ -401,10 +410,10 @@ function nahled(){
 }
 function tlacText(){ const b=$('#odeslat'); if(!b || b.disabled) return; const k=kPlatbe(), ok=STAV.typ==='sluzba' ? k>0 : (k>=meze().min && k<=meze().max);
   b.textContent='Zaplatit'+(ok?' · '+fmtKc(k):''); }
-function uloz(){ try{ const d={dor:STAV.dor,platba:STAV.platba,typ:STAV.typ,mena:STAV.mena,sluzba:STAV.sluzba,cena:STAV.cena,motiv:STAV.motiv}; POLE.forEach(k=>d[k]=$('#'+k).value); sessionStorage.setItem(KONCEPT,JSON.stringify(d)); }catch(e){} }
+function uloz(){ try{ const d={dor:STAV.dor,platba:STAV.platba,typ:STAV.typ,mena:STAV.mena,sluzba:STAV.sluzba,osoby:STAV.osoby,cena:STAV.cena,motiv:STAV.motiv}; POLE.forEach(k=>d[k]=$('#'+k).value); sessionStorage.setItem(KONCEPT,JSON.stringify(d)); }catch(e){} }
 function nacti(){ try{ const d=JSON.parse(sessionStorage.getItem(KONCEPT)||'null'); if(!d) return;
   POLE.forEach(k=>{ if(d[k]!=null) $('#'+k).value=d[k]; }); if(d.dor) STAV.dor=d.dor;
-  if(d.typ==='sluzba') STAV.typ='sluzba'; if(d.mena==='EUR') STAV.mena='EUR'; if(SLUZBY.some(x=>x[0]===d.sluzba)) STAV.sluzba=d.sluzba; STAV.cena=!!d.cena; if(MOTIVY[d.motiv]) STAV.motiv=d.motiv; }catch(e){} }
+  if(d.typ==='sluzba') STAV.typ='sluzba'; if(d.mena==='EUR') STAV.mena='EUR'; if(SLUZBY.some(x=>x[0]===d.sluzba)) STAV.sluzba=d.sluzba; if(Number.isInteger(d.osoby)&&d.osoby>0) STAV.osoby=d.osoby; STAV.cena=!!d.cena; if(MOTIVY[d.motiv]) STAV.motiv=d.motiv; }catch(e){} }
 function volby(){
   document.querySelectorAll('#motivy .motiv').forEach(m=>{ const a=m.dataset.motiv===STAV.motiv; m.classList.toggle('akt',a); m.setAttribute('aria-checked',a); });
   if($('#pk-img').getAttribute('src')!==MOTIVY[STAV.motiv]) $('#pk-img').src=MOTIVY[STAV.motiv];
@@ -417,7 +426,8 @@ function volby(){
   const m=meze(); $('#mena-znak').textContent=m.znak; $('#castka').min=m.min; $('#castka').max=m.max;
   $('#castka-rada').textContent=`Zvol libovolnou částku od ${m.min} do ${m.max.toLocaleString('cs-CZ')} ${m.znak}.`;
   $('#ukazat-cenu').checked=STAV.cena;
-  $('#sluzby').innerHTML=sluzbyVPoradi().map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}</b></div>`).join('');
+  $('#sluzby').innerHTML=sluzbyVPoradi().map(x=>`<div class="sluzba-radek ${x[0]===STAV.sluzba?'akt':''}" role="radio" aria-checked="${x[0]===STAV.sluzba}" tabindex="0" data-s="${x[0]}"><span>${esc(x[1])}</span><b>${cenaSluzby(x).toLocaleString('cs-CZ')} ${m.znak}${x[4]?' / osoba':''}</b></div>${x[4]&&x[0]===STAV.sluzba?`<div class="osoby" role="group" aria-label="Počet osob"><span>Počet osob</span><button type="button" data-o="-1" aria-label="Ubrat osobu"${osob(x)<=1?' disabled':''}>−</button><b aria-live="polite">${osob(x)}</b><button type="button" data-o="1" aria-label="Přidat osobu"${osob(x)>=x[4]?' disabled':''}>+</button><span class="celkem">${fmtKc(cenaCelkem(x))}</span></div>`:''}`).join('');
+  document.querySelectorAll('#sluzby .osoby button').forEach(b=>b.onclick=()=>{ STAV.osoby=osob(sluzba())+Number(b.dataset.o); volby(); nahled(); uloz(); const z=$(`#sluzby .osoby button[data-o="${b.dataset.o}"]`); if(z) z.focus(); });
   document.querySelectorAll('#sluzby .sluzba-radek').forEach(r=>{ const zvol=()=>{ STAV.sluzba=r.dataset.s; volby(); nahled(); uloz(); chyba(''); }; r.onclick=zvol; r.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zvol(); } }; });
 }
 function chyba(t,el){ const e=$('#chyba'); e.style.color=''; e.textContent=t||''; if(t && el){ el.focus(); el.scrollIntoView({block:'center',behavior:'smooth'}); } return false; }
@@ -441,7 +451,7 @@ async function odeslat(ev){
   const btn=$('#odeslat'); btn.disabled=true; btn.textContent='Odesílám…';
   try{
     const r=await fetch('/api/objednavka',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      poukaz:{ motiv:STAV.motiv, ...(sl ? { sluzba:STAV.sluzba, ukazat_cenu:STAV.cena } : { castka:c }), pro:$('#pro').value, od:$('#od').value, venovani:$('#venovani').value, obdarovany_email:obdEmail, odeslat_dne:obdDen },
+      poukaz:{ motiv:STAV.motiv, ...(sl ? { sluzba:STAV.sluzba, osoby:osob(sluzba()), ukazat_cenu:STAV.cena } : { castka:c }), pro:$('#pro').value, od:$('#od').value, venovani:$('#venovani').value, obdarovany_email:obdEmail, odeslat_dne:obdDen },
       jmeno, email, platba:STAV.platba, mena:STAV.mena, zeme:'CZ' })});
     const j=await r.json().catch(()=>({}));
     if(!r.ok || !j.ok) throw new Error(j.error||'Objednávku se teď nepodařilo vytvořit. Zkus to prosím znovu.');

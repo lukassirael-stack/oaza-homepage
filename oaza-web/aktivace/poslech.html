@@ -292,6 +292,14 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
 .hlaska p{font-size:15px;line-height:1.6}
 .hlaska .tl{margin-top:20px}
 .nacitam{font-size:15px;color:var(--jemna)}
+.v-aplikaci{max-width:440px;margin:18px auto 0;padding:16px 18px;border:1px solid var(--zlata-sv);border-radius:16px;background:#fdf3e6;text-align:center;color:var(--hneda);font-size:14.5px;line-height:1.5}
+.v-aplikaci b{display:block;font:500 19px/1.25 var(--serif);color:var(--zlata-tm);margin-bottom:6px}
+.v-aplikaci .tl{margin:12px auto 0;padding:12px 24px;font-size:16px}
+.v-aplikaci .mala{display:block;margin-top:10px;font-size:13px;color:var(--text)}
+.v-aplikaci button.odkaz{border:0;background:none;padding:0;font:inherit;color:var(--zlata-tm);text-decoration:underline;cursor:pointer}
+.navrat{margin:16px 0 0;font-size:14.5px;color:var(--hneda)}
+.navrat button{margin-left:6px;border:1px solid var(--zlata-sv);background:var(--bila);color:var(--zlata-tm);border-radius:999px;padding:8px 16px;font:500 15px/1 var(--serif);cursor:pointer}
+.navrat[hidden]{display:none}
 
 </style>
 </head>
@@ -352,6 +360,14 @@ document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>{
 const FUNKCE = 'https://myybuesoourgpbouwwst.supabase.co/functions/v1/meditace-zvuk';
 const panel = document.getElementById('panel');
 const token = new URLSearchParams(location.search).get('k');
+const UA = navigator.userAgent;
+const APLIKACE = /Instagram/i.test(UA) ? 'Instagram' : /Messenger|Orca/i.test(UA) ? 'Messenger' : /FBAN|FBAV|FB_IAB|FB4A/i.test(UA) ? 'Facebook' : /; wv\)/.test(UA) ? 'aplikace' : '';
+const ANDROID = /Android/i.test(UA);
+// místo v nahrávce: v tomto prohlížeči, nebo předané v odkazu (?t=sekundy) z prohlížeče v aplikaci
+const KLIC_MISTO = 'oaza-poslech-' + token;
+const mistoZOdkazu = Number(new URLSearchParams(location.search).get('t')) || 0;
+function ulozeneMisto() { try { return Number(localStorage.getItem(KLIC_MISTO)) || mistoZOdkazu; } catch { return mistoZOdkazu; } }
+function ulozMisto(t) { try { t > 0 ? localStorage.setItem(KLIC_MISTO, String(Math.floor(t))) : localStorage.removeItem(KLIC_MISTO); } catch {} }
 const cas = s => { s = isFinite(s) ? Math.max(0, Math.floor(s||0)) : 0; return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 
 function hlaska(nadpis, text, odkaz) {
@@ -378,6 +394,13 @@ function vykreslit(d) {
     <h1>${d.nazev}</h1>
     ${d.afirmace ? `<p class="afirmace">${d.afirmace}</p>` : ''}
     <p class="tip-sluchatka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><path d="M4 14h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4zM20 14h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2z"/></svg>Nejhlubší prožitek přinesou sluchátka: hlas i jemné tóny v nich zazní naplno. Pokud se ti zvuk z reproduktoru zdá slabší nebo plošší, stačí si je nasadit.</p>
+    ${APLIKACE ? `<div class="v-aplikaci" id="v-aplikaci">
+      <b>Celá meditace i se zhasnutým displejem</b>
+      Pusť si ji v prohlížeči ${ANDROID ? 'Chrome' : 'Safari'}, tam poplyne až do konce i se zamčeným telefonem.
+      ${ANDROID ? `<a class="tl tl-plne" id="do-chromu" href="#">Otevřít v Chromu</a>` : `<span class="mala">Klepni vpravo nahoře na <strong>⋯</strong> a zvol <strong>Otevřít v prohlížeči</strong>.</span>`}
+      <span class="mala">Odkaz si můžeš také <button type="button" class="odkaz" id="kopirovat">zkopírovat</button> a vložit do prohlížeče.</span>
+      <span class="mala" id="displej" hidden>Když hraje tady, necháme ti displej rozsvícený.</span>
+    </div>` : ''}
     <div class="ovladani">
       <button class="skok" type="button" id="zpet">−15</button>
       <button class="hrat" type="button" id="hrat" aria-label="Přehrát">
@@ -386,6 +409,7 @@ function vykreslit(d) {
     </div>
     <div class="pruh" id="pruh"><span id="postup"></span></div>
     <div class="casy"><span id="ted">0:00</span><span id="celkem">${d.delka_min ? d.delka_min+':00' : ''}</span></div>
+    <p class="navrat" id="navrat" hidden>Tvé místo v nahrávce: <strong id="navrat-cas"></strong><button type="button" id="navrat-tl">Pokračovat odtud</button></p>
     ${Array.isArray(d.kapitoly) && d.kapitoly.length>1 ? `<ul class="kapitoly">${d.kapitoly.map((k,i)=>`<li><button type="button" data-od="${k.od}" class="${i===0?'akt':''}">${i+1} · ${k.nazev}<small>${cas(k.od)}</small></button></li>`).join('')}</ul>` : ''}
     <p class="platnost">Poslouchej neomezeně ještě ${d.zbyva_dni} dní · do ${new Date(d.plati_do).toLocaleDateString('cs-CZ')}</p>`;
 
@@ -397,7 +421,11 @@ function vykreslit(d) {
     const t = a.currentTime, hral = !a.paused;
     const r = await fetch(FUNKCE, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token, obnova: true }) });
     const n = await r.json();
-    if (n.ok) { a.src = n.zvuk; a.currentTime = t; vyprsi = Date.now() + (n.platnost - 30) * 1000; if (hral) a.play().catch(() => {}); }
+    if (n.ok) {
+      a.src = n.zvuk; a.currentTime = t;
+      a.addEventListener('loadedmetadata', () => { if (Math.abs(a.currentTime - t) > 2) a.currentTime = t; }, { once: true });
+      vyprsi = Date.now() + (n.platnost - 30) * 1000; if (hral) a.play().catch(() => {});
+    }
   }
 
   const hrat = document.getElementById('hrat');
@@ -439,6 +467,69 @@ function vykreslit(d) {
     let i=0; tlKap.forEach((t,j)=>{ if(a.currentTime>=Number(t.dataset.od)-0.5) i=j; });
     tlKap.forEach((t,j)=>t.classList.toggle('akt',j===i));
   });
+  // když se načítání zadrhne na déle než 15 s, odkaz na zvuk obnovíme a navážeme na stejném místě
+  let zadrhnuti = null;
+  a.addEventListener('waiting', () => {
+    clearTimeout(zadrhnuti);
+    zadrhnuti = setTimeout(() => { if (!a.paused && navigator.onLine !== false) obnovitZdroj().catch(() => {}); }, 15000);
+  });
+  ['playing', 'pause', 'seeked'].forEach(u => a.addEventListener(u, () => clearTimeout(zadrhnuti)));
+
+  // zapamatování místa v nahrávce
+  const navrat = document.getElementById('navrat');
+  let posledniZapis = 0;
+  a.addEventListener('timeupdate', () => {
+    if (a.currentTime > 5 && Math.abs(a.currentTime - posledniZapis) >= 5) { posledniZapis = a.currentTime; ulozMisto(a.currentTime); }
+    if (!navrat.hidden && a.currentTime > 3) navrat.hidden = true;
+  });
+  a.addEventListener('pause', () => { if (a.currentTime > 5 && !a.ended) ulozMisto(a.currentTime); });
+  a.addEventListener('ended', () => ulozMisto(0));
+  a.addEventListener('loadedmetadata', () => {
+    const m = ulozeneMisto();
+    if (m > 15 && (!isFinite(a.duration) || m < a.duration - 20) && a.currentTime < 3) {
+      document.getElementById('navrat-cas').textContent = cas(m); navrat.hidden = false;
+    }
+  }, { once: true });
+  document.getElementById('navrat-tl').addEventListener('click', async () => {
+    const m = ulozeneMisto(); navrat.hidden = true;
+    if (Date.now() > vyprsi) await obnovitZdroj();
+    a.currentTime = m; a.play().catch(() => {});
+  });
+
+  // prohlížeč uvnitř aplikace: odkaz do prohlížeče s aktuálním místem, kopírování odkazu, rozsvícený displej
+  if (APLIKACE) {
+    const adresa = () => { const u = new URL(location.href); u.searchParams.delete('t'); if (a.currentTime > 5) u.searchParams.set('t', Math.floor(a.currentTime)); return u; };
+    const doChromu = document.getElementById('do-chromu');
+    if (doChromu) doChromu.addEventListener('click', e => {
+      e.preventDefault(); const u = adresa(); a.pause();
+      location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
+    });
+    document.getElementById('kopirovat').addEventListener('click', async e => {
+      const t = adresa().href;
+      try { await navigator.clipboard.writeText(t); e.target.textContent = 'zkopírováno ✓'; }
+      catch { window.prompt('Zkopíruj si odkaz:', t); }
+    });
+    let zamek = null;
+    const drzetDisplej = async () => {
+      if (!('wakeLock' in navigator) || a.paused || document.visibilityState !== 'visible') return;
+      try { zamek = await navigator.wakeLock.request('screen'); document.getElementById('displej').hidden = false; } catch {}
+    };
+    a.addEventListener('play', drzetDisplej);
+    a.addEventListener('pause', () => { if (zamek) { zamek.release().catch(() => {}); zamek = null; } });
+    document.addEventListener('visibilitychange', drzetDisplej);
+  }
+
+  // ovládání ze zamčené obrazovky a sluchátek
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession, akce = {
+      play: async () => { if (Date.now() > vyprsi) await obnovitZdroj(); a.play(); },
+      pause: () => a.pause(),
+      seekbackward: async () => { const t = Math.max(0, a.currentTime - 15); await cerstvy(); a.currentTime = t; },
+      seekforward: async () => { const t = Math.min(a.duration || 0, a.currentTime + 15); await cerstvy(); a.currentTime = t; },
+      seekto: async d => { await cerstvy(); a.currentTime = d.seekTime; },
+    };
+    Object.entries(akce).forEach(([k, f]) => { try { ms.setActionHandler(k, f); } catch {} });
+  }
   document.addEventListener('contextmenu', e => { if (e.target.closest('.panel')) e.preventDefault(); });
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
     title: d.nazev, artist: 'Oáza Adamanthea', album: 'Audio aktivace' });

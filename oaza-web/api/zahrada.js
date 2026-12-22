@@ -95,14 +95,18 @@ module.exports = async function handler(req, res) {
       if (req.query && req.query.ranges === 'pobyt') {
         try {
           const rows = await supaRest('airtable_cache?cache_key=eq.booked_ranges_v3&select=payload&limit=1');
-          const arr = (rows && rows[0] && Array.isArray(rows[0].payload)) ? rows[0].payload : [];
+          if (!(rows && rows[0] && Array.isArray(rows[0].payload))) throw new Error('obsazenost chybí');
+          const arr = rows[0].payload;
           const ranges = arr
             .map((r) => ({ from: r.from || r.start, to: r.to || r.end }))
             .filter((r) => r.from && r.to);
           res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=86400');
           return res.status(200).json({ ranges });
         } catch (e) {
-          return res.status(200).json({ ranges: [] }); // ať stránka nespadne (použije localStorage)
+          // výpadek není „volno": stránka použije poslední známou obsazenost, jinak výběr termínu počká
+          console.error('pobyt obsazenost:', e && e.message);
+          res.setHeader('Cache-Control', 'no-store');
+          return res.status(503).json({ error: 'Obsazenost se teď nepodařilo načíst.' });
         }
       }
       // starší otevřená stránka zahrady se ptá na zavřené dny → prázdný seznam

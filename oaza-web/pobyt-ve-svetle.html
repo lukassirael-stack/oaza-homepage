@@ -1027,6 +1027,7 @@ document.querySelectorAll('#menu a[href^="#"]').forEach(function(a){
 
 
 let BOOKED_RANGES = [];
+let OBSAZENOST_CEKA = false; // obsazenost se nenačetla → výběr termínu počká
 const CLOSED_DATES = [];
 
 
@@ -1086,17 +1087,18 @@ async function loadBookedDates(){
     if(!res.ok){
       console.warn('⚠️ Proxy chyba:', res.status, res.statusText);
       const stale = getCached(CACHE_KEY, true);
-      if(stale){ BOOKED_RANGES = stale.data; }
+      if(stale){ BOOKED_RANGES = stale.data; } else { OBSAZENOST_CEKA = true; }
       renderCal(); return;
     }
     const data = await res.json();
-    BOOKED_RANGES = Array.isArray(data.ranges) ? data.ranges : [];
+    if(!Array.isArray(data.ranges)) throw new Error('obsazenost chybí');
+    BOOKED_RANGES = data.ranges; OBSAZENOST_CEKA = false;
     setCached(CACHE_KEY, BOOKED_RANGES);
     renderCal();
   } catch(e){
     console.warn('⚠️ Síťová chyba při volání proxy:', e.message);
     const stale = getCached(CACHE_KEY, true);
-    if(stale){ BOOKED_RANGES = stale.data; }
+    if(stale){ BOOKED_RANGES = stale.data; } else { OBSAZENOST_CEKA = true; }
     renderCal();
   }
 }
@@ -1198,7 +1200,7 @@ function renderCal(){
     else if(checkIn&&checkOut&&ds>ciStr&&ds<coStr) cls+=' inrange';
     // Klikatelnost přesně podle toho, co selectDay přijme bez chyby:
     let clickable;
-    if(isPast) clickable=false;
+    if(isPast || OBSAZENOST_CEKA) clickable=false;
     else if(!checkIn || checkOut) clickable = !booked;        // výběr (nového) příjezdu
     else if(date <= checkIn) clickable = !booked;             // klik na dřívější den = nový příjezd
     else clickable = validCheckout;                           // výběr odjezdu
@@ -1217,7 +1219,10 @@ function updateCalHint(){
   if(rw) rw.style.display = checkIn ? 'block' : 'none';
   const el=document.getElementById('calHint');
   if(!el) return;
-  if(checkIn && !checkOut){
+  if(OBSAZENOST_CEKA){
+    el.className='cal-hint show step1';
+    el.innerHTML='Kalendář se právě obnovuje. <b>Načtěte prosím stránku za chvíli znovu</b>, nebo nám napište na oaza.adamanthea@gmail.com.';
+  } else if(checkIn && !checkOut){
     el.className='cal-hint show step2';
     el.innerHTML='✨ Nyní vyberte <b>datum odjezdu</b>'
       +'<span class="ch-sub">I obsazený (oranžově orámovaný) den jde vybrat jako odjezd, pokud je předchozí noc volná.</span>';

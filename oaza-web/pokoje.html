@@ -216,7 +216,45 @@ var Org = (() => {
       render(); return true;
     } catch(e) { if (!silent) { $('#le').textContent = e.message; $('#le').classList.add('on'); } return false; }
   }
+  const chatkaOtevrena = c => !c.uzavreno && new Date() < new Date(c.uzaverka + 'T00:00:00');
+  // první krok evidence: organizátor rozhodne o podržené chatce, teprve potom se otevře zbytek
+  function volbaChatky(){
+    const a = D.akce, c = D.chatka, n = D.ucastnici.length, noci = Math.max(a.noci, 1), sz = c.strava_zdarma_od || 0;
+    const radek = (kdo, co, on) => `<div class="row" style="flex-wrap:nowrap;align-items:flex-start;padding:12px 14px;border:1px solid ${on ? 'var(--gold)' : 'var(--line)'};border-radius:12px;background:${on ? 'var(--gold-soft)' : '#fff'}"><span style="flex:1;white-space:nowrap">${kdo}</span><b style="text-align:right">${co}</b></div>`;
+    $('#app').innerHTML = `
+      <div class="stack" style="max-width:560px;margin:0 auto">
+        <div class="row"><div class="brand">Oáza Adamanthea</div><div class="spacer"></div><button class="btn ghost sm" id="out">Odhlásit</button></div>
+        <div><h1>${esc(a.nazev)}</h1><div class="muted">${dt(a.datum_od)} – ${dt(a.datum_do)} · ${nociTxt(a.noci)}</div></div>
+        <div class="card stack" style="border:2px solid var(--gold)">
+          <span class="chip warn">Potřebujeme tvoje rozhodnutí</span>
+          <h2>Chceš pro sebe chatku Pobyt ve světle?</h2>
+          <div>Samostatná vytápěná chatka v zahradě Oázy pro tebe jako organizátora a tvůj doprovod. <b>Teď ji pro tebe držíme na celý termín akce.</b></div>
+          <div class="stack">
+            ${radek(`do ${c.zdarma_od - 1} účastníků`, `${kc(c.cena)} / ${c.cena_eur} € za noc<br><span class="muted small" style="font-weight:400">celkem ${kc(c.cena * noci)} / ${c.cena_eur * noci} €${c.cena_bezna ? ` · běžně ${kc(c.cena_bezna)} za noc` : ''}</span>`, n < c.zdarma_od)}
+            ${radek(`od ${c.zdarma_od} účastníků`, 'chatka zdarma', n >= c.zdarma_od && !(sz && n >= sz))}
+            ${sz ? radek(`od ${sz} účastníků`, 'chatka i strava zdarma', n >= sz) : ''}
+          </div>
+          <div class="muted small">Teď máš zapsaných účastníků: ${n}. Konečnou cenu určí počet přihlášených ke dni ${dt(c.uzaverka)}. Potvrzením je rezervace závazná.</div>
+          <div class="err" id="ve"></div>
+          <button class="btn" id="vAno" style="width:100%;justify-content:center;padding:14px">Ano, chatku závazně chci</button>
+          <button class="btn ghost" id="vNe" style="width:100%;justify-content:center;padding:14px">Chatku uvolňuji ostatním hostům</button>
+        </div>
+        <p class="muted small" style="text-align:center">Hned po výběru se ti otevře evidence účastníků, pokojů a stravy.</p>
+      </div>`;
+    $('#out').onclick = () => { store.del('oaza_pokoje_org'); heslo = ''; login(); };
+    const posli = async chci => {
+      $('#vAno').disabled = $('#vNe').disabled = true;
+      const chyba = t => { $('#ve').textContent = t; $('#ve').classList.add('on'); $('#vAno').disabled = $('#vNe').disabled = false; };
+      try { const r = await rpc('pokoje_org_chatka', { p_kod: kod, p_heslo: heslo, p_c: { chci, kdo: chci ? (a.organizator || '') : '' } });
+        if (r.chyba) return chyba(r.chyba);
+        D = r; render(); window.scrollTo(0, 0); toast(chci ? 'Chatka je tvoje' : 'Děkujeme, chatka je uvolněná');
+      } catch(e) { chyba(e.message); }
+    };
+    $('#vAno').onclick = () => posli(true);
+    $('#vNe').onclick = () => { if (confirm('Uvolnit chatku? Otevře se hned ostatním hostům Oázy.')) posli(false); };
+  }
   function render(){
+    if (D.chatka.volba === 'ceka' && chatkaOtevrena(D.chatka)) return volbaChatky();
     const a = D.akce, U = D.ucastnici;
     const luzek = D.pokoje.reduce((s,p) => s + p.kapacita, 0);
     const obs = D.pokoje.reduce((s,p) => s + (p.kapacita - volno(p)), 0);
@@ -322,7 +360,7 @@ var Org = (() => {
   }
   function chatkaCard(){
     const c = D.chatka, n = D.ucastnici.length, noci = c.chci ? dnu(c.prijezd, c.odjezd) : D.akce.noci;
-    const otevreno = !c.uzavreno && new Date() < new Date(c.uzaverka + 'T00:00:00');
+    const otevreno = chatkaOtevrena(c);
     const sz = c.strava_zdarma_od || 0, bezna = c.cena_bezna ? ` <span class="muted small">(zvýhodněná cena, běžně ${kc(c.cena_bezna)})</span>` : '';
     const stravaTxt = m => sz ? (m >= sz ? ` Od ${sz} přihlášených máš zdarma i stravu – a to máš.` : ` Strava je zvlášť podle jídel; od ${sz} přihlášených ji máš zdarma${m >= c.zdarma_od ? ` (stačí ještě ${sz - m})` : ''}.`) : '';
     let cena;

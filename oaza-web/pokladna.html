@@ -141,7 +141,8 @@
 </div>
 
 
-<footer><div class="wrap">Oáza Adamanthea · <a href="/kontakt">Kontakt</a> · <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/gdpr">Ochrana údajů</a></div></footer>
+<footer><div class="wrap">Oáza Adamanthea · <a href="/kontakt">Kontakt</a> · <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/gdpr">Ochrana údajů</a></div>  <p style="margin:20px 0 70px;text-align:center"><a href="/odstoupeni-od-smlouvy" style="display:inline-block;border:1px solid currentColor;border-radius:999px;padding:12px 24px;font-size:16px;line-height:1.3;letter-spacing:.02em;text-transform:none;color:var(--namornicka);text-decoration:none">Odstoupit od smlouvy</a></p>
+</footer>
 
 
 <script src="/kosik.js"></script>
@@ -300,7 +301,8 @@ function renderFormular(){
       <div class="celkem"><span>Celkem</span><b id="souhrn-celkem"></b></div>
       <button class="tlac" id="odeslat">Objednat</button>
       <div class="chyba" id="chyba" style="display:none"></div>
-      <div class="souhlas">Odesláním objednávky souhlasíš s <a href="/obchodni-podminky" target="_blank">obchodními podmínkami</a> a se <a href="/gdpr" target="_blank">zpracováním údajů</a> za účelem vyřízení objednávky. U digitálních produktů souhlasíš s dodáním obsahu před uplynutím lhůty pro odstoupení.</div>
+      <div class="souhlas">Odesláním objednávky souhlasíš s <a href="/obchodni-podminky" target="_blank">obchodními podmínkami</a> a se <a href="/gdpr" target="_blank">zpracováním údajů</a> za účelem vyřízení objednávky.</div>
+      <div class="souhlas" style="font-style:normal;text-align:left;border-top:1px solid var(--linka);padding-top:12px;font-size:.92rem">${pouceni()}</div>
     </div>
   </div>`;
 
@@ -343,6 +345,14 @@ function renderFormular(){
 
 
   renderSouhrn();
+}
+
+
+// Poučení před objednávkou (§ 1820 odst. 1 písm. i) občanského zákoníku): lhůta podle obsahu košíku, postup, náklady na vrácení
+function pouceni(){
+  const p=polozky(), zbozi=p.some(x=>!x.digitalni), digital=p.some(x=>x.digitalni);
+  const lhuta=[zbozi?'u zboží do 14 dnů od převzetí':'', digital?'u digitálního obsahu do 14 dnů od uzavření smlouvy':''].filter(Boolean).join(', ');
+  return `<b>Odstoupení od smlouvy:</b> bez udání důvodu ${lhuta}. Stačí tlačítko <a href="/odstoupeni-od-smlouvy" target="_blank" style="text-decoration:underline;color:var(--namornicka)">Odstoupit od smlouvy</a>, e-mail nebo dopis. Peníze vrátíme do 14 dnů.${zbozi?' Přímé náklady na vrácení zboží hradíš ty.':''} <a href="/obchodni-podminky#odstoupeni" target="_blank" style="text-decoration:underline;color:var(--namornicka)">Celé poučení a vzorový formulář</a>`;
 }
 
 

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odstoupit od smlouvy | Oáza Adamanthea</title>
+<meta name="description" content="Online formulář pro odstoupení od smlouvy uzavřené s Oázou Adamanthea. Přijetí potvrdíme e-mailem s celým zněním, datem a časem.">
+<meta name="robots" content="index,follow">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-ext-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/jost-latin-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/jost-latin-ext-wght-normal.woff2">
+<style>
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/cinzel-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/cinzel-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-ext-wght-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/jost-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/jost-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+<style>
+:root{
+  --cream:#fdfaf5; --cream-2:#f7f1e8; --line:#eadcc4;
+  --gold:#c9a14a; --gold-deep:#9a7628; --green:#5e6d7f; --rose:#b98a92;
+  --text:#4a3b33; --muted:#8a7d72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--gold-deep)}
+h1,h2{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.02em;margin:0}
+
+
+nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:26px;
+  padding:14px 30px;background:rgba(253,250,245,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+nav .home{margin-right:auto;display:flex;align-items:center}
+nav .home svg{width:26px;height:26px;fill:none;stroke:var(--gold-deep);stroke-width:1.6}
+nav a{color:var(--text);transition:color .2s;letter-spacing:.03em}
+nav a:hover{color:var(--gold-deep)}
+
+
+.hero{text-align:center;padding:58px 24px 26px;
+  background:radial-gradient(ellipse 70% 90% at 50% -10%, rgba(201,161,74,.13), transparent 72%)}
+.hero .eyebrow{font-family:'Cinzel',serif;font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:clamp(26px,4.5vw,40px);color:var(--text);margin:14px 0 8px}
+.hero .date{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--muted)}
+
+
+.doc{max-width:780px;margin:0 auto;padding:20px 26px 80px}
+.doc h2{font-size:21px;color:var(--gold-deep);margin:34px 0 10px}
+.doc p{margin:0 0 14px;font-size:16.5px}
+.doc ul{margin:0 0 14px;padding-left:22px}
+.doc li{margin-bottom:7px;font-size:16.5px}
+.doc .lead{font-family:'Cormorant Garamond',serif;font-size:20px;color:#574a42}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:8px 0 4px}
+.card p{margin:4px 0;font-size:16px}
+.divider{display:flex;align-items:center;justify-content:center;gap:16px;margin:30px auto 6px;max-width:300px}
+.divider .ln{height:1px;flex:1;background:linear-gradient(90deg,transparent,#dcc89a)}
+.divider .ln.r{background:linear-gradient(90deg,#dcc89a,transparent)}
+
+
+footer{background:var(--cream-2);border-top:1px solid var(--line);padding:38px 24px;text-align:center;font-size:14px;color:var(--muted)}
+footer .soc{margin:12px 0}
+footer .soc a{margin:0 9px;color:var(--gold-deep)}
+footer .fine{font-size:12px;margin-top:10px}
+
+/* menu s položkou Meditace */
+@media(max-width:1000px){nav{gap:15px;font-size:13px}}
+
+html{scroll-padding-top:210px}
+.uvod{text-align:center;max-width:600px;margin:0 auto 22px!important}
+.formular{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 24px;max-width:600px;margin:0 auto}
+.formular .f{margin:0 0 20px}
+.formular label{display:block;font-weight:500;font-size:16px;margin:0 0 3px}
+.formular small{display:block;font-size:14.5px;line-height:1.5;color:#6f6157;margin:0 0 7px}
+.formular input,.formular textarea{display:block;width:100%;font:inherit;font-size:17px;color:var(--text);background:var(--cream);border:1px solid #a89a83;border-radius:10px;padding:12px 14px}
+.formular textarea{resize:vertical;min-height:84px;line-height:1.5}
+.formular input:focus-visible,.formular textarea:focus-visible,.tlac:focus-visible{outline:3px solid #c9a14a;outline-offset:2px}
+.formular [aria-invalid="true"]{border-color:#a3392b;background:#fdf4f2}
+.formular .err{color:#8f2f23;font-size:15px;font-weight:400;margin:6px 0 0}
+.formular .err:empty{display:none}
+.formular .past{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.projev{font-size:16px!important;margin:0 0 16px!important}
+.tlac{display:block;width:100%;border:0;border-radius:999px;background:#1c2a3a;color:#fff;font:500 17px/1.3 'Jost',sans-serif;padding:16px 22px;cursor:pointer}
+.tlac:hover{background:#2c3f55}.tlac[disabled]{opacity:.65;cursor:progress}
+.stav{border:1px solid #a3392b;background:#fdf4f2;color:#6d241b;border-radius:10px;padding:13px 16px;margin:0 0 16px;font-size:16px}
+.stav a{color:inherit;font-weight:500}
+.dopis{border:1px solid var(--line);background:var(--cream);border-radius:10px;padding:14px 16px;white-space:pre-line;overflow-wrap:anywhere;font-size:16px;margin:14px 0}
+.formular h2{margin-top:0;outline:0}
+.udaje{font-size:14.5px!important;color:#6f6157;margin:14px 0 0!important;text-align:center}
+[hidden]{display:none!important}
+</style>
+  <link rel="canonical" href="https://oaza-adamanthea.cz/odstoupeni-od-smlouvy">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="/oaza-adamanthea-favicon-32.png?v=3">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/oaza-adamanthea-favicon-180.png?v=3">
+<meta property="og:title" content="Odstoupit od smlouvy | Oáza Adamanthea">
+  <meta property="og:description" content="Online formulář pro odstoupení od smlouvy uzavřené s Oázou Adamanthea. Přijetí potvrdíme e-mailem s celým zněním, datem a časem.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Oáza Adamanthea">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:url" content="https://oaza-adamanthea.cz/odstoupeni-od-smlouvy">
+  <meta property="og:image" content="https://oaza-adamanthea.cz/img/og-nahled-zima-2026.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Oáza Adamanthea","item":"https://oaza-adamanthea.cz/"},{"@type":"ListItem","position":2,"name":"Odstoupit od smlouvy","item":"https://oaza-adamanthea.cz/odstoupeni-od-smlouvy"}]}</script>
+</head>
+<body>
+
+
+<nav>
+  <a class="home" href="/" aria-label="Domů"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></a>
+  <a href="/portalova-zahrada">Portálová zahrada</a>
+  <a href="/pobyt-ve-svetle">Pobyt ve světle</a>
+  <a href="/akce">Akce</a>
+  <a href="/aktivace">Audio aktivace</a>
+  <a href="/nabidka-sluzeb">Služby</a>
+  <a href="/pronajem-prostor">Pronájem</a>
+  <a href="/bali-shop">E-shop</a>
+    <a href="/spirit-lab">Spirit Lab</a>
+  <a href="/o-nas">O nás</a>
+  <a href="/kontakt">Kontakt</a>
+</nav>
+
+
+<header class="hero">
+  <div class="eyebrow">Oáza Adamanthea</div>
+  <h1>Odstoupit od smlouvy</h1>
+  <div class="date">Bez udání důvodu, bez přihlášení, během minuty</div>
+</header>
+
+
+<main class="doc">
+  <p class="uvod">Vyplňte tři údaje a potvrďte. Na váš e-mail hned pošleme potvrzení s celým zněním prohlášení, datem a časem odeslání.</p>
+
+  <form class="formular" id="formular" novalidate>
+    <div class="f">
+      <label for="jmeno">Jméno a příjmení</label>
+      <input id="jmeno" name="jmeno" autocomplete="name" maxlength="120" required aria-describedby="e-jmeno">
+      <p class="err" id="e-jmeno"></p>
+    </div>
+    <div class="f">
+      <label for="smlouva">Od jaké smlouvy odstupujete</label>
+      <small id="p-smlouva">Číslo objednávky nebo variabilní symbol z e-mailu. Můžete také napsat, co a kdy jste koupili.</small>
+      <textarea id="smlouva" name="smlouva" rows="2" maxlength="500" required aria-describedby="p-smlouva e-smlouva"></textarea>
+      <p class="err" id="e-smlouva"></p>
+    </div>
+    <div class="f">
+      <label for="email">E-mail pro potvrzení</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required aria-describedby="e-email">
+      <p class="err" id="e-email"></p>
+    </div>
+    <div class="f">
+      <label for="duvod">Důvod (nepovinné)</label>
+      <textarea id="duvod" name="duvod" rows="2" maxlength="1000" aria-describedby="e-duvod"></textarea>
+      <p class="err" id="e-duvod"></p>
+    </div>
+    <input class="past" name="kontrola" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="projev">Odesláním oznamuji, že odstupuji od uvedené smlouvy.</p>
+    <div class="stav" id="stav" role="alert" hidden></div>
+    <button class="tlac" id="potvrdit" type="submit">Potvrdit odstoupení od smlouvy</button>
+    <p class="udaje">Údaje použijeme k vyřízení odstoupení. <a href="/gdpr">Ochrana osobních údajů</a></p>
+  </form>
+
+  <section class="formular" id="hotovo" hidden>
+    <h2 id="h-nadpis" tabindex="-1">Odstoupení jsme přijali</h2>
+    <p id="h-mail"></p>
+    <div class="dopis" id="h-text"></div>
+    <p><b>Datum a čas odeslání:</b> <span id="h-kdy"></span></p>
+    <p>Prohlášení osobně projdeme a ozveme se vám e-mailem. Máte-li od nás zboží, pošlete ho nebo předejte do 14 dnů od odstoupení na adresu Halenkovice 400, 763 63 Halenkovice.</p>
+  </section>
+  <noscript><p class="uvod" style="margin-top:22px!important">Odstoupení přijímáme také e-mailem na <a href="mailto:oaza.adamanthea@gmail.com?subject=Odstoupen%C3%AD%20od%20smlouvy">oaza.adamanthea@gmail.com</a>.</p></noscript>
+
+  <h2>Kdy se formulář hodí</h2>
+  <p>Zboží můžete vrátit do 14 dnů od převzetí. U digitálního obsahu, aplikací, dárkových poukazů a služeb objednaných na dálku běží 14 dnů od uzavření smlouvy. Podmínky, důsledky odstoupení a zvláštní případy popisuje <a href="/obchodni-podminky#odstoupeni">čl. 6 obchodních podmínek</a>.</p>
+  <p>Stejně platí odstoupení zaslané e-mailem na <a href="mailto:oaza.adamanthea@gmail.com?subject=Odstoupen%C3%AD%20od%20smlouvy">oaza.adamanthea@gmail.com</a> nebo dopisem. Můžete k němu použít <a href="/obchodni-podminky#vzorovy-formular">vzorový formulář</a>.</p>
+  <p>Přihlášku na akci zrušíte odkazem v potvrzovacím e-mailu a předplatné Nebeského kompasu ukončíte kdykoli v aplikaci v Nastavení.</p>
+</main>
+
+
+
+<footer>
+  Lukáš Hudeček · <a href="tel:+420737869752">+420 737 869 752</a> · <a href="mailto:oaza.adamanthea@gmail.com">oaza.adamanthea@gmail.com</a>
+  <div class="soc">
+    <a href="https://www.facebook.com/groups/1679547508831715">Facebook</a> ·
+    <a href="https://instagram.com/oazaadamanthea_retreatcentrum">Instagram</a> ·
+    <a href="https://wa.me/420737869752">WhatsApp</a>
+  </div>
+  <div class="fine">Oáza Adamanthea · Halenkovice 400, 763 63 · IČO 76564410 · <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/gdpr">Ochrana osobních údajů</a></div>
+</footer>
+
+
+<script defer src="/navstevnost.js"></script>
+
+<script>
+(function(){
+  'use strict';
+  var EMAIL='oaza.adamanthea@gmail.com', API='/api/objednavka?akce=odstoupeni';
+  var $=function(id){return document.getElementById(id);};
+  var f=$('formular'), tl=$('potvrdit'), stav=$('stav'), POLE=['jmeno','smlouva','email','duvod'];
+  var klic='', id='';
+  function uuid(){
+    if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+    var b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
+    var h=Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+  function hodnota(k){return f.elements[k].value.trim();}
+  function chyba(k,t){
+    $('e-'+k).textContent=t||'';
+    if(t) f.elements[k].setAttribute('aria-invalid','true'); else f.elements[k].removeAttribute('aria-invalid');
+  }
+  function over(){
+    var c={};
+    if(!hodnota('jmeno')) c.jmeno='Vyplňte prosím jméno a příjmení.';
+    if(!hodnota('smlouva')) c.smlouva='Napište prosím číslo objednávky, variabilní symbol, nebo co a kdy jste u nás koupili.';
+    if(!/^[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]{2,}$/.test(hodnota('email'))) c.email='Zadejte prosím e-mail ve tvaru jmeno@domena.cz.';
+    return c;
+  }
+  function text(){
+    return 'Oznamuji, že tímto odstupuji od smlouvy.\nSmlouva / objednávka: '+hodnota('smlouva')+'\nJméno a příjmení: '+hodnota('jmeno')+
+      '\nE-mail pro potvrzení: '+hodnota('email')+(hodnota('duvod')?'\nDůvod (nepovinný údaj): '+hodnota('duvod'):'');
+  }
+  POLE.forEach(function(k){ f.elements[k].addEventListener('input',function(){ if(f.elements[k].hasAttribute('aria-invalid')) chyba(k,''); }); });
+  function selhalo(t){
+    stav.textContent=t+' ';
+    var a=document.createElement('a');
+    a.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Odstoupení od smlouvy')+'&body='+encodeURIComponent(text());
+    a.textContent='Otevřít připravený e-mail'; stav.appendChild(a);
+    stav.hidden=false;
+    stav.scrollIntoView({block:'center'});
+  }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    stav.hidden=true;
+    var c=over(), prvni=null;
+    POLE.forEach(function(k){ chyba(k,c[k]); if(c[k]&&!prvni) prvni=k; });
+    if(prvni){ f.elements[prvni].focus(); return; }
+    var data={}; POLE.forEach(function(k){ data[k]=hodnota(k); }); data.kontrola=f.elements.kontrola.value;
+    var novy=JSON.stringify(data); if(novy!==klic){ klic=novy; id=uuid(); } // stejné prohlášení = stejné id, uloží se jednou
+    data.id=id;
+    tl.disabled=true; tl.textContent='Odesíláme…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok&&j.ok,j:j}; }); })
+      .then(function(o){
+        if(o.ok){
+          $('h-mail').textContent=o.j.potvrzeni
+            ? 'Potvrzení s celým zněním, datem a časem jsme poslali na '+data.email+'. Kdyby do pár minut nedorazilo, podívejte se i do složky Hromadné nebo Spam.'
+            : 'Prohlášení je u nás uložené. Potvrzení vám na '+data.email+' pošleme osobně. Tuto stránku si můžete uložit jako doklad.';
+          $('h-text').textContent=text(); $('h-kdy').textContent=o.j.kdy;
+          f.hidden=true; $('hotovo').hidden=false; $('h-nadpis').focus({preventScroll:true});
+          window.scrollTo(0,$('hotovo').getBoundingClientRect().top+window.pageYOffset-document.querySelector('nav').offsetHeight-20);
+          return;
+        }
+        if(o.j.pole&&POLE.indexOf(o.j.pole)>=0){ chyba(o.j.pole,o.j.error); f.elements[o.j.pole].focus(); }
+        else selhalo(o.j.error||'Odeslání se přerušilo. Zkuste to prosím znovu, nebo pošlete stejné prohlášení e-mailem.');
+      })
+      .catch(function(){ selhalo('Spojení se přerušilo. Vyplněné údaje tu zůstávají, zkuste to prosím znovu, nebo pošlete stejné prohlášení e-mailem.'); })
+      .then(function(){ tl.disabled=false; tl.textContent='Potvrdit odstoupení od smlouvy'; });
+  });
+})();
+</script>
+</body>
+</html>

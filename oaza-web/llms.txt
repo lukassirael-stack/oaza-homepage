@@ -98,6 +98,7 @@ Platby: bankovní převod (Kč i €), hotově na místě; online platby v e-sho
 ## Doplňující
 
 - [Obchodní podmínky](https://oaza-adamanthea.cz/obchodni-podminky)
+- [Odstoupit od smlouvy](https://oaza-adamanthea.cz/odstoupeni-od-smlouvy): online formulář, 14 dnů, přijetí potvrzujeme e-mailem
 - [Ochrana osobních údajů](https://oaza-adamanthea.cz/gdpr)
 - [Newsletter Oázy](https://oaza-adamanthea.cz/#newsletter): pozvánky na akce a inspirace z Oázy, přes 1 300 čtenářů
 - Strukturovaná data (schema.org JSON-LD) jsou na úvodní stránce, stránkách služeb, pobytu, pronájmu, zahrady, O nás a kontaktu

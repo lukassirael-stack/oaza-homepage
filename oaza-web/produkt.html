@@ -130,7 +130,8 @@
   </script>
   <div id="obsah"><div class="nacitam">Načítám…</div></div>
 </div>
-<footer><div class="wrap">Oáza Adamanthea · <a href="/kontakt">Kontakt</a> · <a href="/obchodni-podminky">Obchodní podmínky</a></div></footer>
+<footer><div class="wrap">Oáza Adamanthea · <a href="/kontakt">Kontakt</a> · <a href="/obchodni-podminky">Obchodní podmínky</a></div>  <p style="margin:20px 0 70px;text-align:center"><a href="/odstoupeni-od-smlouvy" style="display:inline-block;border:1px solid currentColor;border-radius:999px;padding:12px 24px;font-size:16px;line-height:1.3;letter-spacing:.02em;text-transform:none;color:var(--namornicka);text-decoration:none">Odstoupit od smlouvy</a></p>
+</footer>
 
 
 <script>
@@ -254,6 +255,7 @@ function render(p){
       ${pozn?`<div class="jeden">${pozn}</div>`:''}
       ${prodano?'<div id="dotazMisto"></div>':''}
       ${p.digitalni?'':'<div class="jeden dodani">Odesíláme do 3 pracovních dnů · Zásilkovna od 89 Kč · kartou, Apple Pay, Google Pay nebo QR platbou</div>'}
+      <div class="jeden dodani">${p.digitalni?'Od smlouvy můžeš odstoupit do 14 dnů od nákupu':'Zboží můžeš vrátit do 14 dnů od převzetí'} · <a href="/odstoupeni-od-smlouvy" style="color:var(--namornicka);text-decoration:underline;text-underline-offset:3px;font-style:normal;display:inline-block;padding:8px 0">Odstoupit od smlouvy</a></div>
     </div>
   </div>`;
   window.FOTKY=fotky; window.PROD=p;

@@ -133,7 +133,12 @@
   </url>
   <url>
     <loc>https://oaza-adamanthea.cz/obchodni-podminky</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://oaza-adamanthea.cz/odstoupeni-od-smlouvy</loc>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.3</priority>
   </url>
 

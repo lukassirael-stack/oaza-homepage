@@ -93,10 +93,10 @@ export function mailOaza(d, text, iso, { ulozeno, potvrzeno, podezrele }) {
 }
 
 // Poučení do potvrzovacího e-mailu objednávky (textová podoba podle § 1824a). Volá ho api/objednavka.js.
-export function pouceniDoMailu({ zbozi, digital, poukaz }) {
+export function pouceniDoMailu({ zbozi, digital, poukaz, souhlas }) {
   const lhuty = [
     ...(zbozi ? ['u zboží do 14 dnů od jeho převzetí (u více kusů od převzetí posledního)'] : []),
-    ...(digital ? ['u digitálního obsahu do 14 dnů od uzavření smlouvy'] : []),
+    ...(digital ? ['u digitálního obsahu do 14 dnů od uzavření smlouvy' + (souhlas ? ', nejdéle do jeho zpřístupnění, o které jsi v objednávce výslovně požádal/a před koncem lhůty' : '')] : []),
     ...(poukaz ? ['u dárkového poukazu do 14 dnů od uzavření smlouvy'] : []),
   ].join(', ');
   return `

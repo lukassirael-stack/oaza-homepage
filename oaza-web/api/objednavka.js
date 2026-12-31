@@ -426,6 +426,8 @@ export default async function handler(req, res) {
       }
     }
 
+    const souhlasDigital = body.souhlas_digital === true && !poukaz && polozky.some(p => p.digitalni);
+
     // --- vlož objednávku (při chybě uvolníme rezervaci) ---
     let obj, cislo, vs;
     try {
@@ -438,6 +440,8 @@ export default async function handler(req, res) {
           packeta_id: (packeta_point && packeta_point.id) ? packeta_point.id : null,
           polozky, mena, cena_zbozi, cena_celkem, poznamka,
           sleva_kod, sleva_castka,
+          // žádost o dodání digitálního obsahu před koncem lhůty pro odstoupení (§ 1837 písm. l OZ); potvrzení odchází v e-mailu s odkazem
+          ...(souhlasDigital ? { souhlas_digital: new Date().toISOString() } : {}),
         }),
       });
       obj = Array.isArray(vlozeno) ? vlozeno[0] : vlozeno;
@@ -562,7 +566,7 @@ export default async function handler(req, res) {
         ${platBlok}
         ${!vseDigital ? `<p style="background:#F3ECD9;border:1px solid #E2D6BC;border-radius:8px;padding:11px 13px;color:#7A6A2E;font-size:13px;margin-top:14px">✦ Zboží pro tebe držíme <b>rezervované 24 hodin</b>. Zaplať prosím do té doby, ať o svůj kousek nepřijdeš — po připsání platby objednávku potvrdíme.</p>` : ''}
         <p style="color:#7A715F;font-size:13px;margin-top:14px">Po přijetí platby objednávku potvrdíme${poukaz ? ' a pošleme dárkový poukaz' : (doprava === 'digital' ? ' a zašleme digitální obsah' : '')}. Jakákoli otázka? Stačí odpovědět na tento e-mail.</p>
-        ${pouceniDoMailu({ zbozi: !vseDigital, digital: !poukaz && polozky.some(p => p.digitalni), poukaz: !!poukaz })}`;
+        ${pouceniDoMailu({ zbozi: !vseDigital, digital: !poukaz && polozky.some(p => p.digitalni), poukaz: !!poukaz, souhlas: souhlasDigital })}`;
 
       // ---- interní ----
       const poPlatbe = poukaz ? 'Zákazníkovi pak sám odejde poukaz v PDF a faktura.'

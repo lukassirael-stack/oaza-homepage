@@ -323,6 +323,9 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
 .objednavka{max-width:440px;margin:28px auto 0;text-align:left;display:grid;gap:14px}
 .objednavka label{display:grid;gap:6px;font-size:14px;color:var(--hneda)}
 .objednavka input{font:400 16px/1.3 var(--sans);padding:13px 16px;border-radius:12px;border:1px solid var(--linka);background:var(--bila);color:var(--hneda)}
+.objednavka .souhlas-hned{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;line-height:1.45;cursor:pointer}
+.objednavka .souhlas-hned[hidden]{display:none}
+.objednavka .souhlas-hned input{flex:0 0 auto;width:18px;height:18px;margin:1px 0 0;padding:0;accent-color:var(--zlata-tm)}
 .objednavka input:focus{outline:2px solid var(--zlata-sv);outline-offset:1px}
 .volby{display:grid;gap:10px;margin-top:6px}
 .volby .tl{margin-top:0;justify-content:center;width:100%}
@@ -450,12 +453,16 @@ dialog .zavrit{position:absolute;top:12px;right:12px;width:40px;height:40px;bord
           <button type="button" data-mena="czk" aria-pressed="true">Platím v Kč</button>
           <button type="button" data-mena="eur" aria-pressed="false">Platím v €</button>
         </div>
+        <label class="souhlas-hned">
+          <input type="checkbox" name="souhlas" value="1">
+          <span>Žádám o zpřístupnění hned po zaplacení, před koncem 14denní lhůty, a beru na vědomí, že tím ztrácím právo od smlouvy odstoupit.</span>
+        </label>
         <div class="volby">
           <button class="tl tl-plne" type="submit" value="karta" name="zpusob" id="tl-karta" data-czk="Zaplatit kartou · 369 Kč" data-eur="Zaplatit kartou · 14,76 €">Zaplatit kartou · 369 Kč</button>
           <button class="tl tl-linka" type="submit" value="qr" name="zpusob" id="tl-qr">Zaplatit převodem (QR)</button>
         </div>
         <p class="hlaseni" id="hlaseni" hidden></p>
-        <p class="pozn" style="margin-top:14px">Objednávkou souhlasíš s&nbsp;<a href="/obchodni-podminky">obchodními podmínkami</a>. Od smlouvy můžeš odstoupit do 14 dnů od nákupu: <a href="/odstoupeni-od-smlouvy">Odstoupit od smlouvy</a>. Podrobnosti v&nbsp;<a href="/obchodni-podminky#odstoupeni">obchodních podmínkách</a>.</p>
+        <p class="pozn" style="margin-top:14px">Objednávkou souhlasíš s&nbsp;<a href="/obchodni-podminky">obchodními podmínkami</a>. Přečti si <a href="/obchodni-podminky#odstoupeni">poučení o odstoupení od smlouvy</a>.</p>
       </form>
 
       <div class="qr-udaje" id="qr-udaje" hidden>
@@ -523,11 +530,12 @@ f.addEventListener('submit', async e => {
   e.preventDefault();
   const email=f.email.value.trim(), jmeno=f.jmeno.value.trim();
   if(!email) return;
+  if(!f.souhlas.closest('[hidden]') && !f.souhlas.checked){ hl.hidden=false; hl.textContent='Zaškrtni prosím žádost o zpřístupnění hned. Chceš-li přístup až po 14 dnech, napiš nám na oaza.adamanthea@gmail.com.'; f.souhlas.focus(); return; }
   f.querySelectorAll('button').forEach(b=>b.disabled=true);
   hl.hidden=false; hl.textContent = zpusob==='karta' ? 'Otevírám platbu…' : 'Připravuji platební údaje…';
   try{
     const r=await fetch(FUNKCE,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
-      body:JSON.stringify({klic:KLIC,email,jmeno,druh:zpusob,mena,navrat:location.pathname.replace(/\.html$/,'')})});
+      body:JSON.stringify({klic:KLIC,souhlas:f.souhlas.checked,email,jmeno,druh:zpusob,mena,navrat:location.pathname.replace(/\.html$/,'')})});
     const d=await r.json();
     if(d.url){ location.href=d.url; return; }
     if(d.ok && d.druh==='qr'){

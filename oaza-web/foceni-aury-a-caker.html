@@ -100,6 +100,12 @@
   .section-head{text-align:center;margin-bottom:34px}
   .section-head h2{font-size:clamp(1.5rem,3.6vw,2.05rem);letter-spacing:.05em}
   .section-head .rule{margin:18px auto 0}
+  .termin{display:block;max-width:440px;margin:28px auto 14px;padding:20px 24px;border:1px solid var(--gold);border-radius:16px;background:rgba(255,255,255,.86);color:var(--ink-soft);font-size:1.16rem;line-height:1.45;text-align:center;box-shadow:0 14px 34px -22px rgba(90,63,158,.6);transition:.2s}
+  .termin:hover{transform:translateY(-1px);border-color:var(--gold-deep)}
+  .termin span,.termin strong{display:block}
+  .termin .t-k{font-family:"Jost",sans-serif;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-deep)}
+  .termin strong{font-family:"Cinzel",serif;font-weight:500;font-size:1.32rem;color:var(--ink);margin:6px 0}
+  .termin .t-vice{margin-top:8px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:3px}
   .lede{font-size:1.28rem;color:var(--ink-soft)}
   .lede p{margin:0 0 1.1em}
   .alt{background:linear-gradient(180deg,var(--cream-2),var(--cream))}
@@ -334,13 +340,21 @@
     <h1>Focení aury<br>a diagnostika čaker</h1>
     <div class="rule"></div>
     <p class="lead">Uvidíte barvy své aury a stav svých čaker — a co vám říkají.</p>
+    <a class="termin" data-do="2027-01-08T23:59:59+01:00" href="/akce/foceni-aury-a-caker-s-prednaskou">
+      <span class="t-k">Nejbližší termín</span>
+      <strong>pátek 8. 1. 2027 v&nbsp;17:30</strong>
+      <span>Oáza Adamanthea, Halenkovice 400</span>
+      <span>Příspěvek 700 Kč / 28 €</span>
+      <span class="t-vice">Detail akce a přihlášení →</span>
+    </a>
     <div class="hero-akce">
       <a class="btn" data-objednat href="mailto:oaza.adamanthea@gmail.com?subject=Focen%C3%AD%20aury%20a%20diagnostika%20%C4%8Daker%20%E2%80%93%20objedn%C3%A1n%C3%AD&body=Jm%C3%A9no%3A%0ATelefon%3A%0APreferovan%C3%BD%20term%C3%ADn%3A%0A">Objednat focení</a>
-      <a class="btn btn-2" href="/akce/foceni-aury-a-caker-s-prednaskou#prihlaseni">Focení aury a čaker s přednáškou<small>8. ledna 2027 v 17:30 · 700 Kč</small></a>
+      <a class="btn btn-2" data-do="2027-01-08T23:59:59+01:00" href="/akce/foceni-aury-a-caker-s-prednaskou#prihlaseni">Focení aury a čaker s přednáškou<small>8. ledna 2027 v 17:30 · 700 Kč</small></a>
       <a class="btn btn-2" href="/darkovy-poukaz?sluzba=aura">Darovat poukaz</a>
     </div>
   </div>
 </header>
+<script>document.querySelectorAll("[data-do]").forEach(function(e){if(Date.now()>Date.parse(e.dataset.do))e.remove();});</script>
 
 
 <section>
